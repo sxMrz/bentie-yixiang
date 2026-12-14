@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星轨前瞻 · 创作者控制台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#05070d;--line:rgba(150,138,255,.20);--line2:rgba(233,200,131,.28);
+  --gold:#e9c883;--txt:#e7eaf6;--dim:#98a1bd;
+  --panel:linear-gradient(160deg,rgba(32,38,66,.92),rgba(14,18,32,.96));
+  --el-物理:#d8dde8;--el-火:#ff5f4d;--el-冰:#4fd2ff;--el-雷:#b96bff;
+  --el-风:#45e0a8;--el-量子:#7c6bff;--el-虚数:#ffcc44;
+}
+html,body{height:100%}
+body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--txt);background:
+    radial-gradient(1100px 600px at 12% -10%,rgba(108,90,220,.28),transparent 60%),
+    radial-gradient(900px 500px at 92% 0%,rgba(233,200,131,.10),transparent 55%),
+    radial-gradient(700px 700px at 60% 110%,rgba(70,150,255,.14),transparent 60%),var(--bg);
+  min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(1.4px 1.4px at 20% 30%,rgba(255,255,255,.6),transparent),
+  radial-gradient(1.2px 1.2px at 70% 18%,rgba(255,255,255,.5),transparent),
+  radial-gradient(1.6px 1.6px at 44% 74%,rgba(200,215,255,.45),transparent),
+  radial-gradient(1px 1px at 85% 62%,rgba(255,255,255,.45),transparent),
+  radial-gradient(1.3px 1.3px at 12% 86%,rgba(255,255,255,.4),transparent);animation:tw 7s infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:9px 16px;background:linear-gradient(180deg,rgba(8,11,20,.97),rgba(8,11,20,.78));
+  border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:22px;height:22px;background:conic-gradient(from 200deg,var(--gold),#7c6bff,#4fd2ff,var(--gold));
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 14px rgba(233,200,131,.5)}
+.brand-title{font-size:14.5px;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mode-badge{font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:5px}
+.mode-edit{background:rgba(124,107,255,.2);color:#c5b3ff;border:1px solid rgba(150,138,255,.5)}
+.mode-prev{background:rgba(69,224,168,.16);color:#7ff0c4;border:1px solid rgba(69,224,168,.5)}
+.steps{display:flex;align-items:center;gap:5px;margin-left:2px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim);
+  padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.03);cursor:pointer;transition:.18s;white-space:nowrap}
+.step i{font-style:normal;font-size:9.5px;width:14px;height:14px;line-height:14px;text-align:center;
+  border-radius:50%;background:rgba(255,255,255,.12);color:#0a0d16;font-weight:800}
+.step.on{color:#0a0d16;background:var(--gold);border-color:var(--gold);font-weight:700}
+.step.on i{background:rgba(0,0,0,.28);color:var(--gold)}
+.step.done{color:var(--txt);border-color:rgba(233,200,131,.45)}
+.step.done i{background:rgba(233,200,131,.85);color:#0a0d16}
+.sp{flex:1}
+.pill{font-size:11px;color:var(--dim);padding:4px 9px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(255,255,255,.03);white-space:nowrap}
+.pill b{color:var(--gold);font-weight:700}
+.btn{font-family:inherit;font-size:12px;color:var(--txt);cursor:pointer;padding:6px 11px;
+  border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:.18s;white-space:nowrap}
+.btn:hover{background:rgba(150,138,255,.18);border-color:rgba(150,138,255,.5)}
+.btn.gold{border-color:var(--line2);color:var(--gold);background:rgba(233,200,131,.07)}
+.btn.gold:hover{background:rgba(233,200,131,.16)}
+.btn.ghost{background:transparent;color:var(--dim)}
+.btn.danger:hover{background:rgba(255,95,77,.18);border-color:rgba(255,95,77,.55);color:#ffb3a8}
+.btn.on{background:rgba(69,224,168,.18);border-color:rgba(69,224,168,.6);color:#7ff0c4;font-weight:700}
+
+.packbar{position:relative;z-index:2;display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:9px 16px;background:rgba(10,14,24,.75);border-bottom:1px solid rgba(255,255,255,.06)}
+.psel{font-family:inherit;font-size:12px;color:var(--txt);padding:6px 9px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(0,0,0,.42);outline:none;max-width:240px}
+.view{position:relative;z-index:2;max-width:1680px;margin:0 auto;padding:14px 18px 92px}
+.view[hidden]{display:none}
+.shead{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;
+  margin-bottom:12px;box-shadow:0 10px 34px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:9px}
+.shead-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.stitle{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--gold)}
+.sdesc{font-size:11.5px;color:var(--dim);line-height:1.7}
+.sdesc b{color:#ffd97a}
+.search{font-family:inherit;font-size:12.5px;color:var(--txt);padding:7px 10px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(0,0,0,.32);outline:none}
+.search:focus{border-color:rgba(150,138,255,.6)}
+.search::placeholder{color:#5d6683}
+.frow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{font-family:inherit;font-size:11px;color:var(--dim);cursor:pointer;padding:4px 9px;
+  border-radius:6px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);transition:.15s}
+.chip:hover{color:var(--txt);border-color:rgba(255,255,255,.24)}
+.chip.on{color:#0a0d16;background:var(--gold);border-color:var(--gold);font-weight:700}
+.chip.ban{background:rgba(255,95,77,.9);border-color:#ff5f4d;color:#1a0503;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px}
+.sec{margin:14px 0 7px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.sec-t{font-size:12.5px;font-weight:700;color:#dfe4f5;letter-spacing:.06em}
+.sec-n{font-size:11px;color:var(--dim)}
+.col-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:10px}
+
+.pcard{position:relative;display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:10px;
+  cursor:pointer;border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(150deg,rgba(44,50,82,.85),rgba(20,24,40,.9));transition:.16s;overflow:hidden}
+.pcard::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,#888)}
+.pcard:hover{border-color:rgba(233,200,131,.5);transform:translateY(-1px)}
+.pcard.sel{border-color:var(--gold);background:linear-gradient(150deg,rgba(84,72,40,.85),rgba(28,26,20,.92));
+  box-shadow:0 0 0 2px rgba(233,200,131,.35),0 6px 20px rgba(233,200,131,.18)}
+.pcard.sel::before{content:"✓";position:absolute;top:3px;right:5px;font-size:9px;font-weight:800;color:#0a0d16;
+  width:13px;height:13px;line-height:13px;text-align:center;border-radius:50%;background:var(--gold);z-index:3}
+.pcard.dis{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
+.pcard.dis:hover{transform:none;border-color:rgba(255,255,255,.08)}
+.pcard.used{opacity:.5}.pcard.dragging{opacity:.35}
+.pcard.glow{box-shadow:0 0 0 1px rgba(233,200,131,.85),0 0 20px rgba(233,200,131,.5);animation:gl 2.6s infinite}
+@keyframes gl{0%,100%{box-shadow:0 0 0 1px rgba(233,200,131,.7),0 0 14px rgba(233,200,131,.35)}
+  50%{box-shadow:0 0 0 1px rgba(255,230,165,1),0 0 26px rgba(233,200,131,.75)}}
+.pav{width:26px;height:26px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,var(--c,#888),rgba(0,0,0,.6));
+  border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#0a0d16}
+.pav img{width:100%;height:100%;object-fit:cover;display:block}
+.pin{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
+.pname{font-size:11.8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0f2fa}
+.pmeta{font-size:9.3px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r5{color:var(--gold)}
+.bg{position:absolute;bottom:0;right:0;font-size:8px;font-weight:800;letter-spacing:.04em;
+  padding:1px 4px;border-radius:4px 0 0 0;z-index:2}
+.bg-trial{background:#4fd2ff;color:#04202b}
+.bg-borrow{background:#b96bff;color:#170a24}
+.bg-partner{background:#45e0a8;color:#04231a}
+.bg-buff{background:var(--gold);color:#241a04}
+.bg-ban{background:#ff5f4d;color:#1a0503}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:10px;
+  flex-wrap:wrap;padding:11px 18px;background:linear-gradient(180deg,rgba(12,16,28,.96),rgba(6,9,16,1));
+  border-top:1px solid var(--line2);box-shadow:0 -10px 30px rgba(0,0,0,.55)}
+.bar .txt{font-size:12px;color:var(--dim)}
+.bar .txt b{color:var(--gold);font-size:14px;font-weight:800}
+
+.layout{display:grid;grid-template-columns:308px minmax(0,1fr);gap:14px;align-items:start}
+.layout.no-side{grid-template-columns:minmax(0,1fr)}
+.pool{position:sticky;top:60px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 84px);
+  background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;
+  box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.pool-hd{display:flex;align-items:center;justify-content:space-between}
+.pool-t{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--gold)}
+.pool-c{font-size:11px;color:var(--dim)}
+.pool-list{display:grid;grid-template-columns:1fr;gap:6px;overflow-y:auto;padding-right:3px;flex:1;min-height:80px}
+.pool-list::-webkit-scrollbar{width:5px}
+.pool-list::-webkit-scrollbar-thumb{background:rgba(150,138,255,.35);border-radius:3px}
+.pool-tip{font-size:10.5px;color:#7b84a3;line-height:1.6;border-top:1px dashed rgba(255,255,255,.1);padding-top:7px}
+.pool-tip b{color:var(--gold)}
+.cnt{margin-left:auto;font-size:9.5px;color:var(--gold);font-weight:700;white-space:nowrap}
+
+.lane-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lane-hd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;
+  border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.lane-t{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--gold)}
+.hint{font-size:11px;color:var(--dim)}
+.lane{display:flex;flex-direction:column;padding-left:20px;position:relative}
+.lane::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:2px;
+  background:linear-gradient(180deg,transparent,rgba(150,138,255,.5),rgba(233,200,131,.5),rgba(150,138,255,.5),transparent)}
+.seg{position:relative;margin-bottom:11px}
+.seg::before{content:"";position:absolute;left:-20px;top:18px;width:10px;height:10px;border-radius:50%;
+  background:#0a0e18;border:2px solid rgba(150,138,255,.75);box-shadow:0 0 9px rgba(150,138,255,.7);z-index:2}
+.seg.is-b::before{border-color:var(--gold);box-shadow:0 0 11px rgba(233,200,131,.85)}
+.seg-hd{display:flex;gap:5px;align-items:center;margin-bottom:5px;cursor:pointer;user-select:none}
+.seg-no{font-size:10px;color:#7b84a3;letter-spacing:.1em}
+.seg-sum{font-size:10.5px;color:var(--dim);margin-left:2px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:50%}
+.b-label{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.b-tag{font-size:9.5px;letter-spacing:.1em;color:#0a0d16;font-weight:800;
+  background:linear-gradient(120deg,var(--gold),#bfa15c);padding:2px 7px;border-radius:4px}
+.b-hint{font-size:10px;color:#7b84a3}
+.b-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.b-grid.single{grid-template-columns:1fr}
+
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px 11px;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);transition:.18s}
+.stage.boss{border-color:var(--line2);background:linear-gradient(160deg,rgba(58,44,26,.55),rgba(16,18,30,.96))}
+.stage.picked{outline:2px solid rgba(233,200,131,.7);outline-offset:-2px}
+.stage.muted{opacity:.42;filter:grayscale(.5)}
+.st-hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.st-no{font-size:9.5px;font-weight:800;color:#0a0d16;background:linear-gradient(120deg,var(--gold),#bfa15c);
+  padding:2px 6px;border-radius:4px;white-space:nowrap}
+.st-name{font-size:12.5px;font-weight:700;color:#f2f4fb}
+.st-type{font-size:9px;padding:2px 6px;border-radius:4px;border:1px solid;letter-spacing:.05em;white-space:nowrap}
+.t-boss{color:#ffb3a8;border-color:rgba(255,95,77,.5);background:rgba(255,95,77,.12)}
+.t-elite{color:#c5b3ff;border-color:rgba(150,138,255,.5);background:rgba(150,138,255,.14)}
+.t-mob{color:#9fb6d6;border-color:rgba(120,160,220,.4);background:rgba(120,160,220,.1)}
+.st-wk{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.wk{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.team-grip{font-size:12px;color:#5d6a8c;cursor:grab;padding:0 3px;line-height:1;user-select:none}
+.team-grip:hover{color:var(--gold)}
+.stage.dragging-team{opacity:.45}
+.stage.team-over{outline:2px dashed rgba(233,200,131,.85);outline-offset:-2px}
+.icon-btn{font-family:inherit;font-size:10.5px;color:var(--dim);cursor:pointer;width:22px;height:22px;
+  line-height:1;border-radius:5px;border:1px solid transparent;background:transparent;transition:.15s}
+.icon-btn:hover{background:rgba(255,255,255,.08);color:var(--txt);border-color:rgba(255,255,255,.16)}
+.icon-btn.danger:hover{color:#ffb3a8;background:rgba(255,95,77,.15)}
+.pickpath{font-family:inherit;font-size:10px;cursor:pointer;padding:3px 8px;border-radius:5px;
+  border:1px solid rgba(233,200,131,.4);background:rgba(233,200,131,.08);color:var(--gold);transition:.15s;white-space:nowrap}
+.pickpath:hover{background:rgba(233,200,131,.2)}
+.pickpath.on{background:var(--gold);color:#0a0d16;font-weight:800}
+
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot{position:relative;min-height:80px;border-radius:9px;border:1px dashed rgba(150,138,255,.32);
+  background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:6px 3px;transition:.16s;overflow:hidden;cursor:pointer}
+.slot:hover{border-color:rgba(233,200,131,.6);background:rgba(233,200,131,.07)}
+.slot.ro{cursor:default;opacity:.62}
+.slot.ro:hover{border-color:rgba(150,138,255,.32);background:rgba(0,0,0,.28)}
+.slot.over{border-color:var(--gold);background:rgba(233,200,131,.12);border-style:solid}
+.slot.ph{color:#4d566f;font-size:10px;letter-spacing:.06em}
+.slot.ph::before{content:"+";display:block;font-size:15px;color:#5d6a8c;margin-bottom:1px}
+.slot.ro .ph::before{content:"○";font-size:11px}
+.slot.filled{border-style:solid;border-color:rgba(255,255,255,.14);
+  background:linear-gradient(155deg,rgba(48,55,92,.9),rgba(18,22,38,.95));cursor:grab}
+.slot.filled::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--c,#888)}
+.slot.glow{box-shadow:0 0 0 1px rgba(233,200,131,.85),0 0 16px rgba(233,200,131,.5)}
+.sav{width:32px;height:32px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,var(--c,#888),rgba(0,0,0,.65));
+  border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#0a0d16}
+.sav img{width:100%;height:100%;object-fit:cover}
+.sname{font-size:10.5px;font-weight:600;text-align:center;line-height:1.2;word-break:break-all;color:#f0f2fa}
+.smeta{font-size:8.5px;color:var(--dim);text-align:center}
+.sdel{position:absolute;top:1px;right:2px;width:15px;height:15px;line-height:13px;text-align:center;
+  font-size:11px;color:#7d86a3;border-radius:50%;cursor:pointer;z-index:4}
+.sdel:hover{color:#ffb3a8;background:rgba(255,95,77,.2)}
+.empty{text-align:center;padding:40px 16px;color:var(--dim);font-size:12.5px;line-height:2;
+  border:1px dashed rgba(150,138,255,.28);border-radius:12px;background:rgba(255,255,255,.015)}
+
+.mask{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(3,5,10,.82);backdrop-filter:blur(6px)}
+.mask.on{display:flex}
+.modal{width:100%;max-width:580px;max-height:88vh;overflow-y:auto;
+  background:linear-gradient(165deg,#1a1f36,#0c0f1c);border:1px solid var(--line2);
+  border-radius:13px;padding:17px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.modal h3{font-size:14.5px;color:var(--gold);letter-spacing:.07em;margin-bottom:6px}
+.modal .mdesc{font-size:11.5px;color:var(--dim);line-height:1.7;margin-bottom:11px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.field label{font-size:11.5px;color:var(--dim)}
+.field input,.field textarea,.field select{font-family:inherit;font-size:12.5px;color:var(--txt);
+  padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.4);outline:none;width:100%}
+.field textarea{resize:vertical;min-height:54px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.acts{display:flex;gap:7px;justify-content:flex-end;margin-top:13px;flex-wrap:wrap;align-items:center}
+.rlist{max-height:270px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:7px}
+.rrow{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;
+  background:rgba(255,255,255,.035);font-size:11.5px}
+.rname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmeta{font-size:10px;color:var(--dim);white-space:nowrap}
+.rav{width:21px;height:21px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:9.5px}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:7px;
+  max-height:46vh;overflow-y:auto;padding:2px}
+.slot-grid::-webkit-scrollbar{width:5px}
+.slot-grid::-webkit-scrollbar-thumb{background:rgba(150,138,255,.35);border-radius:3px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,18px);z-index:200;padding:9px 17px;
+  border-radius:9px;font-size:12.5px;background:rgba(20,25,42,.97);border:1px solid var(--line2);
+  color:var(--txt);box-shadow:0 12px 34px rgba(0,0,0,.6);opacity:0;pointer-events:none;
+  transition:.25s;max-width:82vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:rgba(255,95,77,.7);color:#ffc3bb}
+footer{position:relative;z-index:0;text-align:center;padding:6px 18px 96px;font-size:10px;color:#5a6280;line-height:1.9}
+@media(max-width:900px){
+  .view{padding:10px 10px 100px}
+  .layout{grid-template-columns:1fr}
+  .pool{position:relative;top:0;max-height:none}
+  .pool-list{max-height:200px;grid-template-columns:1fr 1fr}
+  .slots{grid-template-columns:repeat(2,1fr)}
+  .b-grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  .topbar,.packbar{padding:8px 10px;gap:6px}
+  .lane{padding-left:16px}
+  .seg::before{left:-16px;width:9px;height:9px}
+  .step span{display:none}
+  .slot-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="brand-mark"></div><div class="brand-title">星轨前瞻 · 创作者控制台</div></div>
+  <span class="mode-badge mode-edit" id="modeBadge">编辑</span>
+  <div class="steps" id="steps"></div>
+  <div class="sp"></div>
+  <div class="pill">可用 <b id="pAvail">0</b></div>
+  <div class="pill">关卡 <b id="pStage">0</b></div>
+  <button class="btn" id="btnToggle" onclick="togglePreview()">▶ 预览玩家视角</button>
+  <button class="btn ghost" onclick="openRosterModal()">角色库</button>
+  <button class="btn gold" onclick="openExport()">导出配置</button>
+</header>
+
+<div class="packbar">
+  <span style="font-size:11.5px;color:#98a1bd">关卡包</span>
+  <select class="psel" id="packSel" onchange="switchPack(this.value)"></select>
+  <button class="btn" onclick="newPack()">＋ 新建</button>
+  <button class="btn" onclick="dupPack()">⧉ 复制</button>
+  <button class="btn" onclick="openPackInfo()">✎ 标题/说明</button>
+  <button class="btn danger" onclick="delPack()">✕ 删除</button>
+  <div class="sp"></div>
+  <button class="btn ghost" onclick="openImport()">导入 JSON</button>
+  <span class="pill" id="packStat">—</span>
+</div>
+
+<main class="view" id="viewMain"></main>
+
+<main class="view" id="viewFight" hidden>
+  <div class="layout" id="fightLayout">
+    <aside class="pool" id="poolPanel">
+      <div class="pool-hd"><span class="pool-t">我方角色</span><span class="pool-c" id="poolCount">0 名</span></div>
+      <input class="search" id="search2" placeholder="搜索…" autocomplete="off" style="width:100%">
+      <div class="frow" id="poolFilters"></div>
+      <div class="pool-list" id="poolList"></div>
+      <div class="pool-tip">点空位可一次选 4 人；<b>最多上场 2 次</b>；拖 <b>⠿</b> 整队换关。</div>
+    </aside>
+    <section class="lane-wrap">
+      <div class="lane-hd" id="laneHd"></div>
+      <div class="lane" id="lane"></div>
+    </section>
+  </div>
+</main>
+
+<footer>同人玩家自制工具，非米哈游官方，与官方无任何关联。相关素材版权归原权利方所有。</footer>
+
+<div class="mask" id="stageMask"><div class="modal">
+  <h3>编辑关卡</h3>
+  <div class="row2">
+    <div class="field"><label>关卡名称</label><input id="edName" placeholder="例：虚无回廊"></div>
+    <div class="field"><label>类型</label><select id="edType">
+      <option value="mob">普通关</option><option value="elite">精英关</option><option value="boss">BOSS 关</option></select></div>
+  </div>
+  <div class="field"><label>弱点属性（可多选）</label><div class="frow" id="edWeak"></div></div>
+  <div class="field"><label>机制 / 备注</label><textarea id="edNote" placeholder="例：需高频削韧；第二波召唤小怪"></textarea></div>
+  <div class="acts"><button class="btn ghost" onclick="closeMask('stageMask')">取消</button>
+    <button class="btn gold" onclick="saveStageEdit()">保存</button></div>
+</div></div>
+
+<div class="mask" id="slotMask"><div class="modal">
+  <h3 id="slotTitle">选择角色</h3>
+  <div class="mdesc">最多挑 <b style="color:#e9c883">4</b> 名。已在本关的先打勾，点一下取消才能换。</div>
+  <input class="search" id="slotSearch" placeholder="搜索角色…" autocomplete="off" style="width:100%;margin-bottom:8px">
+  <div class="frow" id="slotFilters" style="margin-bottom:9px"></div>
+  <div class="slot-grid" id="slotGrid"></div>
+  <div class="acts">
+    <span style="font-size:12px;color:#98a1bd;margin-right:auto">已选 <b id="slotCount" style="color:#e9c883">0</b>/4</span>
+    <button class="btn ghost" onclick="closeMask('slotMask')">取消</button>
+    <button class="btn gold" onclick="confirmSlotPick()">确认填入</button></div>
+</div></div>
+
+<div class="mask" id="packInfoMask"><div class="modal">
+  <h3>关卡包信息</h3>
+  <div class="mdesc">这里写的内容会显示在玩家端的关卡列表上。</div>
+  <div class="field"><label>标题</label><input id="piTitle" placeholder="例：3.7 前瞻 · 混沌回忆 12 层"></div>
+  <div class="field"><label>说明</label><textarea id="piSub" placeholder="例：本期强化希儿/流萤，禁用毁灭命途"></textarea></div>
+  <div class="row2">
+    <div class="field"><label>难度标签</label><input id="piDiff" placeholder="例：高难 / 中等"></div>
+    <div class="field"><label>更新日期</label><input id="piUpd" placeholder="2026-12-15"></div>
+  </div>
+  <div class="acts"><button class="btn ghost" onclick="closeMask('packInfoMask')">取消</button>
+    <button class="btn gold" onclick="savePackInfo()">保存</button></div>
+</div></div>
+
+<div class="mask" id="exportMask"><div class="modal">
+  <h3>导出 stage-configs.json</h3>
+  <div class="mdesc">下载后把文件放到玩家端 <b>index.html</b> 同一个文件夹里，覆盖旧的，然后提交到 GitHub。玩家刷新即看到新关卡。</div>
+  <div class="field"><label>文件内容预览（<span id="expLen">0</span> 字符 · <span id="expPacks">0</span> 个关卡包）</label>
+    <textarea id="expJson" style="min-height:150px;font-size:10.5px;font-family:ui-monospace,Consolas,monospace"></textarea></div>
+  <div class="acts">
+    <button class="btn ghost" onclick="closeMask('exportMask')">关闭</button>
+    <button class="btn" onclick="copyExport()">复制 JSON</button>
+    <button class="btn gold" onclick="downloadExport()">下载文件</button></div>
+</div></div>
+
+<div class="mask" id="importMask"><div class="modal">
+  <h3>导入 JSON</h3>
+  <div class="mdesc">粘贴之前导出的 <b>stage-configs.json</b> 内容，会整体替换当前全部关卡包与角色库。</div>
+  <div class="field"><textarea id="impJson" style="min-height:160px;font-size:10.5px;font-family:ui-monospace,Consolas,monospace" placeholder='{"packs":[...]}'></textarea></div>
+  <div class="acts">
+    <button class="btn ghost" onclick="closeMask('importMask')">取消</button>
+    <button class="btn gold" onclick="doImport()">导入并替换</button></div>
+</div></div>
+
+<div class="mask" id="rosterMask"><div class="modal">
+  <h3>角色库管理</h3>
+  <div class="mdesc">角色库对所有关卡包通用，会一起导出。</div>
+  <div class="row2">
+    <div class="field"><label>角色名</label><input id="ncName" placeholder="例：某某角色"></div>
+    <div class="field"><label>版本</label><input id="ncVer" placeholder="例：4.0"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>属性</label><select id="ncEl"></select></div>
+    <div class="field"><label>命途</label><select id="ncPath"></select></div>
+  </div>
+  <div class="field"><label>星级</label><div class="frow" id="ncRar">
+    <button class="chip" data-r="4" onclick="pickRar(this)">4 ★</button>
+    <button class="chip on" data-r="5" onclick="pickRar(this)">5 ★</button></div></div>
+  <div class="acts" style="justify-content:flex-start">
+    <button class="btn gold" onclick="addChar()">添加到角色库</button>
+    <button class="btn ghost" onclick="resetRoster()">恢复默认</button></div>
+  <div class="field" style="margin-top:14px">
+    <label>角色列表（<span id="rosterTotal">0</span> 名 · 「图」上传头像，仅本地有效，不导出）</label>
+    <input class="search" id="rosterSearch" placeholder="搜索…" style="margin-bottom:7px;width:100%">
+    <div class="rlist" id="rosterList"></div></div>
+  <div class="acts"><button class="btn ghost" onclick="closeMask('rosterMask')">关闭</button></div>
+</div></div>
+
+<input type="file" id="avFile" accept="image/*" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+const ELEMENTS=['物理','火','冰','雷','风','量子','虚数'];
+const PATHS=['毁灭','巡猎','智识','同谐','虚无','存护','丰饶','记忆'];
+const TYPE_LABEL={mob:'普通关',elite:'精英关',boss:'BOSS 关'};
+const TYPE_CLS={mob:'t-mob',elite:'t-elite',boss:'t-boss'};
+const LIMIT=2, SLOT_MAX=4;
+const K='sr-creator-v2';
+
+const DEFAULT_ROSTER=[
+  ['三月七','冰','存护',4],['丹恒','风','巡猎',4],['姬子','火','智识',5],['瓦尔特','虚数','虚无',5],
+  ['希儿','量子','巡猎',5],['布洛妮娅','风','同谐',5],['杰帕德','冰','存护',5],['克拉拉','物理','毁灭',5],
+  ['白露','雷','丰饶',5],['彦卿','冰','巡猎',5],['停云','雷','同谐',4],['素裳','物理','巡猎',4],
+  ['艾丝妲','火','同谐',4],['黑塔','冰','智识',4],['阿兰','雷','毁灭',4],['娜塔莎','物理','丰饶',4],
+  ['虎克','火','毁灭',4],['佩拉','冰','虚无',4],['桑博','风','虚无',4],['青雀','量子','智识',4],
+  ['希露瓦','雷','智识',4],['开拓者·毁灭','物理','毁灭',5],['开拓者·存护','火','存护',5],
+  ['银狼','量子','虚无',5],['罗刹','虚数','丰饶',5],['驭空','虚数','同谐',4],['卡芙卡','雷','虚无',5],
+  ['刃','风','毁灭',5],['卢卡','物理','虚无',4],['丹恒·饮月','虚数','毁灭',5],['符玄','量子','存护',5],
+  ['玲可','冰','丰饶',4],['镜流','冰','毁灭',5],['托帕&账账','火','巡猎',5],['桂乃芬','火','虚无',4],
+  ['藿藿','风','丰饶',5],['银枝','虚数','智识',5],['寒鸦','虚数','同谐',4],['阮·梅','冰','同谐',5],
+  ['真理医生','虚数','智识',5],['雪衣','量子','毁灭',4],['黑天鹅','风','虚无',5],['花火','量子','同谐',5],
+  ['米沙','冰','毁灭',4],['加拉赫','火','丰饶',4],['开拓者·同谐','虚数','同谐',5],['黄泉','虚数','虚无',5],
+  ['砂金','虚数','存护',5],['知更鸟','物理','同谐',5],['波提欧','物理','毁灭',5],['三月七·巡猎','虚数','巡猎',4],
+  ['流萤','火','毁灭',5],['翡翠','量子','智识',5],['云璃','物理','毁灭',5],['椒丘','火','虚无',5],
+  ['飞霄','风','巡猎',5],['灵砂','雷','丰饶',5],['貊泽','虚数','虚无',4],['乱破','虚数','智识',5],
+  ['星期日','虚数','同谐',5],['忘归人','虚数','毁灭',5],['大黑塔','冰','智识',5],['阿格莱雅','冰','毁灭',5],
+  ['开拓者·记忆','冰','记忆',5],['缇宝','虚数','同谐',5],['万敌','虚数','存护',5],['遐蝶','量子','记忆',5],
+  ['那刻夏','风','丰饶',5],['风堇','物理','智识',5],['赛飞儿','量子','同谐',5],['白厄','物理','毁灭',5],
+  ['海瑟音','量子','虚无',5],['昔涟','量子','记忆',5]
+];
+
+const $=s=>document.querySelector(s);
+const uid=()=>'id_'+Math.random().toString(36).slice(2,9);
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function toast(msg,err){
+  const t=$('#toast'); t.textContent=msg; t.className='toast on'+(err?' err':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>{t.className='toast'+(err?' err':'');},2100);
+}
+function elColor(e){ return getComputedStyle(document.documentElement).getPropertyValue('--el-'+e).trim()||'#888'; }
+const findChar=n=>state.roster.find(c=>c.n===n);
+const av=c=>c.avatar?`<img src="${c.avatar}" alt="">`:c.n.slice(0,1);
+
+let state={ view:'edit', step:1, roster:[], packs:[], cur:0,
+  borrow:null, others:[], trialOut:[], selected:null,
+  f:{el:'全部',path:'全部',rar:0}, f2:{el:'全部',path:'全部'} };
+let slotPick={sid:null,ki:0,mode:'fill',sel:[],f:{el:'全部',path:'全部'}};
+let editingSid=null, pickWeak=[], pickRarity=5, avatarTarget=null;
+
+const pk=()=>state.packs[state.cur];
+
+/* ═════════ 关卡包 ═════════ */
+function newPack(){
+  const p={id:uid(),title:'新关卡包',sub:'',updated:today(),difficulty:'',
+    buffed:[],trial:[],partners:[],banEls:[],banPaths:[],route:defaultRoute()};
+  state.packs.push(p); state.cur=state.packs.length-1;
+  save(); renderPackSel(); state.step=1; goStep(1); toast('已新建关卡包');
+}
+function dupPack(){
+  const src=pk(); if(!src) return;
+  const c=JSON.parse(JSON.stringify(src));
+  c.id=uid(); c.title=src.title+'（副本）'; c.updated=today();
+  c.route=c.route.map(s=>({...s,id:uid(),stages:s.stages.map(x=>({...x,id:uid(),slots:[null,null,null,null]}))}));
+  state.packs.push(c); state.cur=state.packs.length-1;
+  save(); renderPackSel(); goStep(1); toast('已复制');
+}
+function delPack(){
+  if(state.packs.length<=1){ toast('至少保留一个关卡包',true); return; }
+  if(!confirm('删除「'+pk().title+'」？')) return;
+  state.packs.splice(state.cur,1);
+  state.cur=Math.max(0,state.cur-1);
+  save(); renderPackSel(); goStep(1); toast('已删除');
+}
+function switchPack(id){
+  const i=state.packs.findIndex(p=>p.id===id);
+  if(i<0) return;
+  state.cur=i; state.view='edit'; state.step=1;
+  $('#btnToggle').textContent='▶ 预览玩家视角';
+  $('#btnToggle').classList.remove('on');
+  save(); renderPackSel(); applyMode(); goStep(1);
+}
+function renderPackSel(){
+  $('#packSel').innerHTML=state.packs.map((p,i)=>
+    `<option value="${p.id}" ${i===state.cur?'selected':''}>${p.title}</option>`).join('');
+  const p=pk();
+  $('#packStat').innerHTML=p?`${p.route.length} 段 · <b>${p.route.reduce((a,s)=>a+s.stages.length,0)}</b> 关 · 强化 ${p.buffed.length} · 试用 ${p.trial.length}`:'—';
+}
+
+/* ═════════ 判定 ═════════ */
+const isBanned=c=>pk().banEls.includes(c.e)||pk().banPaths.includes(c.p);
+const isExempt=c=>pk().partners.includes(c.n);
+const canPick=c=>!isBanned(c)||isExempt(c);
+function poolNames(){
+  const p=pk(), out=[], seen=new Set();
+  const add=n=>{const c=findChar(n); if(c&&canPick(c)&&!seen.has(n)){seen.add(n);out.push(n);}};
+  p.trial.forEach(n=>{ if(!state.trialOut.includes(n)) add(n); });
+  if(state.borrow) add(state.borrow);
+  state.others.forEach(add);
+  return out;
+}
+function allStages(){
+  const out=[]; pk().route.forEach((seg,si)=>seg.stages.forEach((st,oi)=>out.push({seg,si,oi,st})));
+  return out;
+}
+function usage(n){ let c=0; allStages().forEach(it=>it.st.slots.forEach(x=>{if(x===n)c++;})); return c; }
+function findStageById(sid){ for(const it of allStages()) if(it.st.id===sid) return it; return null; }
+function usedNamesCount(){ const s=new Set(); allStages().forEach(it=>it.st.slots.forEach(n=>{if(n)s.add(n);})); return s.size; }
+
+/* ═════════ 存档 ═════════ */
+function save(){
+  try{ localStorage.setItem(K,JSON.stringify({roster:state.roster,packs:state.packs,cur:state.cur})); }
+  catch(e){ toast('本地存储已满，头像过多请减少',true); }
+}
+function load(){
+  let raw=null; try{ raw=localStorage.getItem(K); }catch(e){}
+  if(raw){
+    try{
+      const d=JSON.parse(raw);
+      if(d&&Array.isArray(d.packs)&&d.packs.length&&Array.isArray(d.roster)&&d.roster.length){
+        state.roster=d.roster; state.packs=d.packs.map(normPack); state.cur=Math.min(d.cur||0,state.packs.length-1);
+        return;
+      }
+    }catch(e){}
+  }
+  state.roster=DEFAULT_ROSTER.map(a=>({n:a[0],e:a[1],p:a[2],r:a[3],avatar:''}));
+  state.packs=[{id:uid(),title:'示例关卡包',sub:'改完之后导出 stage-configs.json 给玩家端',updated:today(),
+    difficulty:'',buffed:[],trial:[],partners:[],banEls:[],banPaths:[],route:defaultRoute()}];
+  state.cur=0;
+}
+function normPack(p){
+  return {id:p.id||uid(),title:p.title||'未命名',sub:p.sub||'',updated:p.updated||today(),
+    difficulty:p.difficulty||'',buffed:p.buffed||[],trial:p.trial||[],partners:p.partners||[],
+    banEls:p.banEls||[],banPaths:p.banPaths||[],route:(p.route||[]).map(normSeg).filter(s=>s.stages.length)};
+}
+function normSeg(seg){
+  return {id:seg.id||uid(),kind:seg.kind==='branch'?'branch':'stage',pick:seg.pick||0,
+    collapsed:!!seg.collapsed,
+    stages:(seg.stages||[]).map(s=>({id:s.id||uid(),name:s.name||'',type:s.type||'mob',
+      weak:Array.isArray(s.weak)?s.weak:[],note:s.note||'',
+      slots:(Array.isArray(s.slots)?s.slots:[]).concat([null,null,null,null]).slice(0,4)}))};
+}
+function blankStage(t){ return {id:uid(),name:'',type:t||'mob',weak:[],note:'',slots:[null,null,null,null]}; }
+function defaultRoute(){
+  return [
+    {id:uid(),kind:'stage',pick:0,collapsed:false,stages:[{id:uid(),name:'第一波 · 杂兵清场',type:'mob',weak:['冰','量子'],note:'低韧性，快速处理',slots:[null,null,null,null]}]},
+    {id:uid(),kind:'branch',pick:0,collapsed:false,stages:[
+      {id:uid(),name:'A 路 · 精英守卫',type:'elite',weak:['火','虚数'],note:'高护盾，注意破盾节奏',slots:[null,null,null,null]},
+      {id:uid(),name:'B 路 · 机械集群',type:'elite',weak:['雷','风'],note:'单位多，适合群攻',slots:[null,null,null,null]}]},
+    {id:uid(),kind:'stage',pick:0,collapsed:false,stages:[{id:uid(),name:'最终 BOSS',type:'boss',weak:['雷','风','量子'],note:'分三阶段，第二阶段召唤小怪，建议带盾/奶',slots:[null,null,null,null]}]}
+  ];
+}
+
+/* ═════════ 模式 / 步骤 ═════════ */
+function togglePreview(){
+  state.view = state.view==='edit'?'preview':'edit';
+  state.step=1; state.borrow=null; state.others=[]; state.trialOut=[]; state.selected=null;
+  if(state.view==='preview') mpkResetSlots();
+  const b=$('#btnToggle');
+  if(state.view==='preview'){ b.textContent='← 返回编辑'; b.classList.add('on'); }
+  else{ b.textContent='▶ 预览玩家视角'; b.classList.remove('on'); }
+  applyMode(); goStep(1);
+  if(state.view==='preview') toast('预览模式：和玩家看到的完全一致');
+}
+function applyMode(){
+  const isPrev=state.view==='preview';
+  const bd=$('#modeBadge');
+  bd.textContent=isPrev?'预览':'编辑';
+  bd.className='mode-badge '+(isPrev?'mode-prev':'mode-edit');
+  $('#poolPanel').style.display=isPrev?'':'none';
+  $('#fightLayout').className='layout'+(isPrev?'':' no-side');
+}
+function mpkResetSlots(){
+  pk().route.forEach(s=>s.stages.forEach(x=>{ x.slots=[null,null,null,null]; }));
+}
+const EDIT_STEPS=['强化角色','试用角色','旅伴','禁用','关卡设计'];
+const PREV_STEPS=['借用角色','试用角色','其他角色','闯关'];
+const stepNames=()=>state.view==='edit'?EDIT_STEPS:PREV_STEPS;
+const laneStep=()=>state.view==='edit'?5:4;
+function renderSteps(){
+  const names=stepNames();
+  $('#steps').innerHTML=names.map((n,i)=>{
+    const idx=i+1, cls=state.step===idx?'on':(state.step>idx?'done':'');
+    return `<div class="step ${cls}" onclick="goStep(${idx})"><i>${idx}</i><span>${n}</span></div>`;
+  }).join('');
+  renderPackSel(); renderStats();
+}
+function goStep(n){
+  if(n<1||n>stepNames().length) return;
+  if(n===laneStep()&&state.view==='preview'&&!poolNames().length){ toast('先在第三步选角色',true); return; }
+  state.step=n; renderSteps();
+  const toLane=n===laneStep();
+  $('#viewMain').hidden=toLane;
+  $('#viewFight').hidden=!toLane;
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(toLane){ renderLaneHead(); renderLane(); if(state.view==='preview') renderPool(); }
+  else renderStep();
+  renderStats();
+}
+function renderStats(){
+  $('#pAvail').textContent=state.view==='preview'?poolNames().length:'—';
+  $('#pStage').textContent=allStages().length;
+}
+
+/* ═════════ 卡片组件 ═════════ */
+function cardHTML(c,opt){
+  opt=opt||{};
+  const p=pk(), use=usage(c.n);
+  const glow=(!opt.disabled&&p.buffed.includes(c.n))?'glow':'';
+  const cnt=opt.showUsed?`<span class="cnt">${use>=LIMIT?'已用完':(LIMIT-use)+' 次'}</span>`
+    :(opt.tag?`<span class="cnt">${opt.tag}</span>`:'');
+  let bd='';
+  if(p.trial.includes(c.n)) bd+='<span class="bg bg-trial">试用</span>';
+  else if(state.borrow===c.n) bd+='<span class="bg bg-borrow">借用</span>';
+  else if(p.partners.includes(c.n)) bd+='<span class="bg bg-partner">旅伴</span>';
+  else if(p.buffed.includes(c.n)) bd+='<span class="bg bg-buff">强化</span>';
+  return `<div class="pcard ${opt.disabled?'dis':''} ${opt.selected?'sel':''} ${glow} ${opt.showUsed&&use>0?'used':''}"
+    ${opt.drag?'draggable="true"':''} data-name="${c.n}" style="--c:${elColor(c.e)}">
+    <div class="pav">${av(c)}</div>
+    <div class="pin"><span class="pname">${c.n}</span>
+      <span class="pmeta ${c.r===5?'r5':''}">${c.e} · ${c.p} · ${c.r}★</span></div>
+    ${cnt}${bd}${opt.disabled?'<span class="bg bg-ban">不可选</span>':''}</div>`;
+}
+function gridHTML(list,optFn){
+  if(!list.length) return '<div style="color:#5d6683;font-size:12px;padding:18px 0;text-align:center">没有匹配的角色</div>';
+  return list.map(c=>cardHTML(c,optFn(c))).join('');
+}
+const selFirst=(list,isSel)=>list.filter(isSel).concat(list.filter(c=>!isSel(c)));
+function filtered(){
+  const el=$('#search1'); const q=(el?el.value:'').trim().toLowerCase(); const f=state.f;
+  return state.roster.filter(c=>{
+    if(f.el!=='全部'&&c.e!==f.el) return false;
+    if(f.path!=='全部'&&c.p!==f.path) return false;
+    if(f.rar&&c.r!==f.rar) return false;
+    if(q&&!c.n.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function filterHTML(){
+  const f=state.f;
+  return `<div class="frow"><button class="chip ${f.el==='全部'?'on':''}" data-k="el" data-v="全部">全部属性</button>`+
+    ELEMENTS.map(e=>`<button class="chip ${f.el===e?'on':''}" data-k="el" data-v="${e}">${e}</button>`).join('')+`</div>`+
+    `<div class="frow"><button class="chip ${f.path==='全部'?'on':''}" data-k="path" data-v="全部">全部命途</button>`+
+    PATHS.map(p=>`<button class="chip ${f.path===p?'on':''}" data-k="path" data-v="${p}">${p}</button>`).join('')+`</div>`+
+    `<div class="frow"><button class="chip ${f.rar===0?'on':''}" data-k="rar" data-v="0">全部星级</button>
+      <button class="chip ${f.rar===5?'on':''}" data-k="rar" data-v="5">5 ★</button>
+      <button class="chip ${f.rar===4?'on':''}" data-k="rar" data-v="4">4 ★</button></div>`;
+}
+function barHTML(txt,prevN,nextN,nextTxt){
+  return `<div class="bar"><span class="txt">${txt}</span><div class="sp"></div>
+    ${prevN?`<button class="btn ghost" onclick="goStep(${prevN})">← 上一步</button>`:''}
+    <button class="btn gold" onclick="goStep(${nextN})">${nextTxt}</button></div>`;
+}
+
+/* ═════════ 步骤内容 ═════════ */
+function renderStep(){
+  $('#viewMain').innerHTML=buildStep();
+  bindStep(); renderStats(); renderPackSel();
+}
+function buildStep(){
+  const s=state.step, p=pk();
+
+  if(state.view==='edit'){
+    if(s===1) return `<div class="shead">
+      <div class="shead-row"><span class="stitle">① 本期强化角色</span>
+        <span class="sdesc">官方本期 <b>10</b> 名强化角色，上阵时发光。</span>
+        <span class="sp"></span><span class="pill">已选 <b>${p.buffed.length}/10</b></span></div>
+      <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
+        <button class="btn ghost" onclick="fillBuffed()">推荐填充</button>
+        <button class="btn ghost" onclick="pk().buffed=[];save();renderStep()">清空</button></div>
+      ${filterHTML()}</div>
+      <div class="grid">${gridHTML(selFirst(filtered(),c=>p.buffed.includes(c.n)),c=>({selected:p.buffed.includes(c.n)}))}</div>
+      ${barHTML(p.buffed.length+' / 10 名强化角色',null,2,'下一步：试用角色')}`;
+
+    if(s===2) return `<div class="shead">
+      <div class="shead-row"><span class="stitle">② 本期试用角色</span>
+        <span class="sdesc">建议 <b>4</b> 名。玩家端固定这几位，只决定用不用。</span>
+        <span class="sp"></span><span class="pill">已选 <b>${p.trial.length}</b></span></div>
+      <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
+        <button class="btn ghost" onclick="pk().trial=[];save();renderStep()">清空</button></div>
+      ${filterHTML()}</div>
+      <div class="grid">${gridHTML(selFirst(filtered(),c=>p.trial.includes(c.n)),c=>({selected:p.trial.includes(c.n)}))}</div>
+      ${barHTML(p.trial.length+' 名试用角色',1,3,'下一步：旅伴')}`;
+
+    if(s===3) return `<div class="shead">
+      <div class="shead-row"><span class="stitle">③ 本期旅伴角色</span>
+        <span class="sdesc">最多 <b>4</b> 名。旅伴<b>不受</b>禁用命途/属性限制。</span>
+        <span class="sp"></span><span class="pill">已选 <b>${p.partners.length}/4</b></span></div>
+      <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
+        <button class="btn ghost" onclick="pk().partners=[];save();renderStep()">清空</button></div>
+      ${filterHTML()}</div>
+      <div class="grid">${gridHTML(selFirst(filtered(),c=>p.partners.includes(c.n)),c=>({selected:p.partners.includes(c.n)}))}</div>
+      ${barHTML(p.partners.length+' / 4 名旅伴',2,4,'下一步：设置禁用')}`;
+
+    if(s===4){
+      const banned=state.roster.filter(c=>isBanned(c)&&!isExempt(c)).length;
+      return `<div class="shead">
+        <div class="shead-row"><span class="stitle">④ 禁用命途与属性</span>
+          <span class="sdesc">被禁用的角色玩家<b>无法选择</b>，旅伴除外。</span>
+          <span class="sp"></span><span class="pill">被筛掉 <b>${banned}</b> 名</span></div>
+        <div class="frow"><span class="sdesc" style="width:40px">属性</span>
+          ${ELEMENTS.map(e=>`<button class="chip ${p.banEls.includes(e)?'ban':''}" data-ban="el" data-v="${e}">${e}</button>`).join('')}</div>
+        <div class="frow"><span class="sdesc" style="width:40px">命途</span>
+          ${PATHS.map(x=>`<button class="chip ${p.banPaths.includes(x)?'ban':''}" data-ban="path" data-v="${x}">${x}</button>`).join('')}</div>
+        <div class="frow"><button class="btn ghost" onclick="pk().banEls=[];pk().banPaths=[];save();renderStep()">全部解除</button></div></div>
+      <div class="sec"><span class="sec-t">禁选结果预览</span><span class="sec-n">灰色=被禁用且非旅伴</span></div>
+      <div class="grid">${gridHTML(state.roster,c=>({disabled:!canPick(c)}))}</div>
+      ${barHTML((p.banEls.length+p.banPaths.length)+' 项禁用',3,5,'下一步：关卡设计')}`;
+    }
+  }else{
+    if(s===1){
+      const list=filtered().filter(c=>!p.trial.includes(c.n));
+      const show=state.borrow&&findChar(state.borrow)?[findChar(state.borrow)]:list;
+      return `<div class="shead">
+        <div class="shead-row"><span class="stitle">① 借用角色</span>
+          <span class="sdesc">只能 1 名。${state.borrow?'选了 <b>'+state.borrow+'</b>，再点他一次可重选':'玩家通常优先后排/辅助'}</span>
+          <span class="sp"></span><span class="pill">${state.borrow?'已选 1/1':'未选 0/1'}</span></div>
+        <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
+          <button class="btn ghost" onclick="state.borrow=null;renderStep()">清空借用</button></div>
+        ${filterHTML()}</div>
+      <div class="grid">${gridHTML(show,c=>({selected:state.borrow===c.n,disabled:!canPick(c)}))}</div>
+      ${barHTML('借用 '+(state.borrow||'未选'),null,2,'下一步：试用角色')}`;
+    }
+    if(s===2){
+      const chars=p.trial.map(findChar).filter(Boolean);
+      const joined=chars.filter(c=>!state.trialOut.includes(c.n));
+      const cards=chars.length?gridHTML(chars,c=>{
+        const on=!state.trialOut.includes(c.n), bad=!canPick(c);
+        return {selected:on&&!bad,disabled:bad,tag:bad?'不可用':(on?'已入池':'未入池')};
+      }):'<div style="color:#5d6683;font-size:12px;padding:18px 0;text-align:center">没有配置试用角色</div>';
+      return `<div class="shead">
+        <div class="shead-row"><span class="stitle">② 试用角色（固定 ${chars.length} 名）</span>
+          <span class="sdesc">玩家只能决定<b>加不加入</b>自己的池子。</span>
+          <span class="sp"></span><span class="pill">已入池 <b>${joined.length}/${chars.length}</b></span></div></div>
+        <div class="col-box"><div class="grid">${cards}</div></div>
+        ${barHTML('试用入池 '+joined.length+' 名',1,3,'下一步：其他角色')}`;
+    }
+    if(s===3){
+      const list=filtered().filter(c=>!p.trial.includes(c.n)&&state.borrow!==c.n);
+      return `<div class="shead">
+        <div class="shead-row"><span class="stitle">③ 其他角色</span>
+          <span class="sdesc">不限量。被禁用且非旅伴的角色不可选。</span>
+          <span class="sp"></span><span class="pill">已选 <b>${state.others.length}</b> 名</span></div>
+        <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
+          <button class="btn ghost" onclick="state.others=[];renderStep()">清空</button></div>
+        ${filterHTML()}</div>
+      <div class="grid">${gridHTML(selFirst(list,c=>state.others.includes(c.n)),c=>({
+        selected:state.others.includes(c.n),disabled:!canPick(c)}))}</div>
+      ${barHTML('可用角色共 '+poolNames().length+' 名',2,4,'进入闯关 →')}`;
+    }
+  }
+  return '';
+}
+function bindStep(){
+  const m=$('#viewMain'), p=pk();
+  const se=$('#search1'); if(se) se.addEventListener('input',renderStep);
+  m.querySelectorAll('.frow .chip[data-k]').forEach(b=>{
+    b.onclick=()=>{ const k=b.dataset.k; state.f[k]=k==='rar'?Number(b.dataset.v):b.dataset.v; renderStep(); };
+  });
+  m.querySelectorAll('.chip[data-ban]').forEach(b=>{
+    b.onclick=()=>{
+      const arr=b.dataset.ban==='el'?p.banEls:p.banPaths;
+      const i=arr.indexOf(b.dataset.v);
+      if(i>-1) arr.splice(i,1); else arr.push(b.dataset.v);
+      save(); renderStep();
+    };
+  });
+  const cards=m.querySelectorAll('.grid .pcard');
+  if(state.view==='edit'&&state.step<=3){
+    cards.forEach(el=>{
+      el.onclick=()=>{
+        const n=el.dataset.name;
+        const key=state.step===1?'buffed':(state.step===2?'trial':'partners');
+        const max=state.step===1?10:4;
+        const arr=pk()[key], i=arr.indexOf(n);
+        if(i>-1) arr.splice(i,1);
+        else{
+          if(arr.length>=max){ toast('最多 '+max+' 名',true); return; }
+          arr.push(n);
+        }
+        save(); renderStep();
+      };
+    });
+  }
+  if(state.view==='preview'){
+    cards.forEach(el=>{ el.onclick=()=>{
+      const n=el.dataset.name, c=findChar(n); if(!c) return;
+      if(state.step===1){
+        if(!canPick(c)){ toast('该角色被禁用，且不是旅伴',true); return; }
+        state.borrow=state.borrow===n?null:n;
+        if(state.borrow) state.others=state.others.filter(x=>x!==n);
+        renderStep();
+      }else if(state.step===2){
+        if(!canPick(c)){ toast('该角色被禁用，且不是旅伴',true); return; }
+        const i=state.trialOut.indexOf(n);
+        if(i>-1) state.trialOut.splice(i,1); else state.trialOut.push(n);
+        renderStep();
+      }else if(state.step===3){
+        if(!canPick(c)){ toast('该角色被禁用，且不是旅伴',true); return; }
+        const i=state.others.indexOf(n);
+        if(i>-1) state.others.splice(i,1); else state.others.push(n);
+        renderStep();
+      }
+    };});
+  }
+}
+function fillBuffed(){
+  const pool=state.roster.slice().sort((a,b)=>b.r-a.r);
+  const out=[], used=new Set();
+  pool.forEach(c=>{ if(out.length<10&&!used.has(c.e)){ out.push(c.n); used.add(c.e);} });
+  pool.forEach(c=>{ if(out.length<10&&!out.includes(c.n)) out.push(c.n); });
+  pk().buffed=out; save(); renderStep(); toast('已填充 10 名强化角色');
+}
+
+/* ═════════ 路线 ═════════ */
+function renderLaneHead(){
+  const canEdit=state.view==='edit';
+  $('#laneHd').innerHTML=canEdit
+    ? `<span class="lane-t">关卡设计</span>
+       <span class="hint">设置层数/顺序/弱点；分支=二选一，玩家只能选走哪条</span>
+       <div class="sp"></div>
+       <button class="btn" onclick="addStage('mob')">+ 普通关</button>
+       <button class="btn" onclick="addStage('elite')">+ 精英关</button>
+       <button class="btn gold" onclick="addStage('boss')">+ BOSS 关</button>
+       <button class="btn" onclick="addBranch()">+ 二选一分支</button>
+       <button class="btn danger" onclick="clearAll()">清空</button>`
+    : `<span class="lane-t">${pk().title}</span>
+       <span class="hint">每关 4 格 · 分支点「选此路」决定走哪条</span>
+       <div class="sp"></div><span class="pill">已派 <b>${usedNamesCount()}</b> 人</span>`;
+}
+function stageHTML(st,si,oi,isBranch,segPick,no){
+  const canEdit=state.view==='edit', p=pk();
+  const weak=(st.weak||[]).map(e=>`<span class="wk" style="--c:${elColor(e)}" title="${e}弱点"></span>`).join('');
+  const slots=st.slots.map((name,ki)=>{
+    if(canEdit||!name) return `<div class="slot ${canEdit?'ro':''}" data-sid="${st.id}" data-ki="${ki}"><span class="ph">空位</span></div>`;
+    const c=findChar(name)||{n:name,e:'虚数',p:'—',r:4};
+    const glow=p.buffed.includes(name)?'glow':'';
+    let bd='';
+    if(p.trial.includes(name)) bd+='<span class="bg bg-trial">试用</span>';
+    else if(state.borrow===name) bd+='<span class="bg bg-borrow">借用</span>';
+    else if(p.partners.includes(name)) bd+='<span class="bg bg-partner">旅伴</span>';
+    else if(p.buffed.includes(name)) bd+='<span class="bg bg-buff">强化</span>';
+    return `<div class="slot filled ${glow}" draggable="true" data-sid="${st.id}" data-ki="${ki}" data-name="${name}"
+      style="--c:${elColor(c.e)}" title="${name} · ${c.e} · ${c.p}">
+      <span class="sdel" data-del="1">×</span>
+      <span class="sav">${av(c)}</span><span class="sname">${name}</span>
+      <span class="smeta">${c.e} · ${c.p}</span>${bd}</div>`;
+  }).join('');
+  const muted=isBranch&&segPick!==oi, picked=isBranch&&segPick===oi;
+  return `<div class="stage ${st.type} ${muted?'muted':''} ${picked?'picked':''}" data-sid="${st.id}">
+    <div class="st-hd">
+      ${canEdit?'':`<span class="team-grip" draggable="true" data-team="${st.id}" title="拖动整队">⠿</span>`}
+      <span class="st-no">第 ${no} 关${isBranch?(['A','B','C','D'][oi]||''):''}</span>
+      <span class="st-name">${st.name||TYPE_LABEL[st.type]}</span>
+      <span class="st-type ${TYPE_CLS[st.type]}">${TYPE_LABEL[st.type]}</span>
+      <span class="st-wk">${weak}</span>
+      <div class="sp"></div>
+      ${isBranch?`<button class="pickpath ${picked?'on':''}" data-act="pick" data-si="${si}" data-oi="${oi}">${picked?'✓ 默认走这条':'设为默认'}</button>`:''}
+      ${canEdit?`<button class="icon-btn" data-act="edit" title="编辑">✎</button>
+        <button class="icon-btn danger" data-act="del" title="删除">✕</button>`:''}
+    </div>
+    ${st.note?`<div style="font-size:10.5px;color:#8b94b2;margin:-2px 0 7px;line-height:1.6">机制：${st.note}</div>`:''}
+    <div class="slots">${slots}</div></div>`;
+}
+function renderLane(){
+  const canEdit=state.view==='edit', lane=$('#lane');
+  if(!pk().route.length){
+    lane.innerHTML=canEdit
+      ?'<div class="empty">还没有关卡<br><span style="font-size:11px">用上方按钮加普通关 / 精英关 / BOSS 关，或加一个二选一分支</span></div>'
+      :'<div class="empty">这套关卡还没有配置内容</div>';
+    return;
+  }
+  let no=0;
+  lane.innerHTML=pk().route.map((seg,si)=>{
+    const isBranch=seg.kind==='branch'&&seg.stages.length>1;
+    const names=seg.stages.map(s=>s.name||TYPE_LABEL[s.type]).join(' / ');
+    const total=seg.stages.reduce((a,s)=>a+s.slots.filter(Boolean).length,0);
+    const sum=seg.collapsed?`（${names}${canEdit?'':' · 已派 '+total+'/4'}）`:'';
+    const parts=seg.stages.map((st,oi)=>{
+      if(!isBranch||oi===seg.pick) no++;
+      return stageHTML(st,si,oi,isBranch,seg.pick,no);
+    }).join('');
+    const open=!seg.collapsed;
+    const body=!open?'':(isBranch
+      ?`<div class="b-label"><span class="b-tag">二选一</span>
+          <span class="b-hint">${canEdit?'玩家进来可自行改走法':'点「选此路」切换本次路线'}</span>
+          <div class="sp"></div>
+          ${canEdit?`<button class="btn ghost" style="padding:2px 8px;font-size:10.5px" data-act="split" data-si="${si}">拆成单关</button>`:''}</div>
+        <div class="b-grid">${parts}</div>`
+      :`<div class="b-grid single">${parts}</div>`);
+    return `<div class="seg ${isBranch?'is-b':''}" data-si="${si}">
+      <div class="seg-hd" data-act="toggle" data-si="${si}">
+        <span class="seg-no">${open?'▾':'▸'} 节点 ${si+1}</span>
+        <span class="seg-sum">${sum}</span><div class="sp"></div>
+        ${canEdit?`<button class="icon-btn" data-act="up" data-si="${si}" title="上移">↑</button>
+          <button class="icon-btn" data-act="down" data-si="${si}" title="下移">↓</button>
+          <button class="icon-btn" data-act="dup" data-si="${si}" title="复制">⧉</button>`:''}
+      </div>${body}</div>`;
+  }).join('');
+  bindLane();
+}
+function bindLane(){
+  const canEdit=state.view==='edit', lane=$('#lane');
+  lane.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.onclick=ev=>{
+      ev.stopPropagation();
+      const act=btn.dataset.act, si=Number(btn.dataset.si), oi=Number(btn.dataset.oi);
+      const R=pk().route;
+      if(act==='toggle'){ R[si].collapsed=!R[si].collapsed; save(); renderLane(); return; }
+      if(!canEdit&&act!=='pick') return;
+      if(act==='up'&&si>0){ const t=R[si]; R[si]=R[si-1]; R[si-1]=t; save(); renderLane(); }
+      if(act==='down'&&si<R.length-1){ const t=R[si]; R[si]=R[si+1]; R[si+1]=t; save(); renderLane(); }
+      if(act==='dup'){
+        const src=R[si];
+        R.splice(si+1,0,{...src,id:uid(),collapsed:false,
+          stages:src.stages.map(s=>({...s,id:uid(),slots:[null,null,null,null]}))});
+        save(); renderLane(); toast('已复制节点');
+      }
+      if(act==='split'){
+        const seg=R[si];
+        R.splice(si,1,...seg.stages.map(s=>({id:uid(),kind:'stage',pick:0,collapsed:false,stages:[s]})));
+        save(); renderLane(); toast('已拆成独立关卡');
+      }
+      if(act==='pick'){ R[si].pick=oi; save(); renderLane(); toast('默认走「'+(R[si].stages[oi].name||'这条路')+'」'); }
+      if(act==='edit') openStageEdit(btn.closest('.stage').dataset.sid);
+      if(act==='del'){
+        if(!confirm('删除这个节点？')) return;
+        R.splice(si,1); save(); renderLane();
+        if(state.view==='preview') renderPool();
+      }
+    };
+  });
+
+  if(!canEdit){
+    lane.querySelectorAll('.stage').forEach(stEl=>{
+      const sid=stEl.dataset.sid;
+      const grip=stEl.querySelector('.team-grip');
+      if(grip){
+        grip.addEventListener('dragstart',ev=>{
+          ev.dataTransfer.setData('text/plain',JSON.stringify({from:'team',sid}));
+          ev.dataTransfer.effectAllowed='move'; stEl.classList.add('dragging-team');
+        });
+        grip.addEventListener('dragend',()=>stEl.classList.remove('dragging-team'));
+      }
+      stEl.addEventListener('dragover',ev=>{ev.preventDefault();stEl.classList.add('team-over');});
+      stEl.addEventListener('dragleave',()=>stEl.classList.remove('team-over'));
+      stEl.addEventListener('drop',ev=>{
+        stEl.classList.remove('team-over');
+        let d; try{ d=JSON.parse(ev.dataTransfer.getData('text/plain')); }catch(e){ return; }
+        if(d&&d.from==='team'){ ev.preventDefault(); ev.stopPropagation(); swapTeams(d.sid,sid); }
+      });
+    });
+    lane.querySelectorAll('.slot').forEach(slotEl=>{
+      const sid=slotEl.dataset.sid, ki=Number(slotEl.dataset.ki);
+      const del=slotEl.querySelector('[data-del]');
+      if(del) del.onclick=ev=>{
+        ev.stopPropagation();
+        const it=findStageById(sid); if(!it) return;
+        it.st.slots[ki]=null; save(); renderLane(); renderPool();
+      };
+      slotEl.addEventListener('dragover',ev=>{ev.preventDefault();slotEl.classList.add('over');});
+      slotEl.addEventListener('dragleave',()=>slotEl.classList.remove('over'));
+      slotEl.addEventListener('drop',ev=>{
+        ev.preventDefault(); ev.stopPropagation(); slotEl.classList.remove('over');
+        let d; try{ d=JSON.parse(ev.dataTransfer.getData('text/plain')); }catch(e){ return; }
+        if(!d) return;
+        if(d.from==='team'){ swapTeams(d.sid,sid); return; }
+        if(d.from==='slot'){
+          const from=findStageById(d.sid), to=findStageById(sid);
+          if(!from||!to) return;
+          const fk=Number(d.ki);
+          if(from===to){ const a=from.st.slots[fk]; from.st.slots[fk]=to.st.slots[ki]; to.st.slots[ki]=a; }
+          else{ const mv=from.st.slots[fk]; from.st.slots[fk]=to.st.slots[ki]||null; to.st.slots[ki]=mv; }
+          save(); renderLane(); renderPool();
+        }else if(d.name) placeChar(d.name,sid,ki);
+      });
+      if(slotEl.classList.contains('filled')){
+        slotEl.addEventListener('dragstart',ev=>{
+          ev.dataTransfer.setData('text/plain',JSON.stringify({from:'slot',sid,ki,name:slotEl.dataset.name}));
+          ev.dataTransfer.effectAllowed='move'; slotEl.style.opacity='.35';
+        });
+        slotEl.addEventListener('dragend',()=>{slotEl.style.opacity='';});
+      }
+      slotEl.addEventListener('click',()=>{
+        if(state.selected) placeChar(state.selected,sid,ki);
+        else openSlotPicker(sid,ki);
+      });
+    });
+  }
+}
+function swapTeams(a,b){
+  if(a===b) return;
+  const A=findStageById(a), B=findStageById(b); if(!A||!B) return;
+  const t=A.st.slots; A.st.slots=B.st.slots; B.st.slots=t;
+  save(); renderLane(); renderPool(); toast('已交换两队阵容');
+}
+function placeChar(name,sid,ki){
+  const it=findStageById(sid); if(!it) return;
+  if(it.st.slots[ki]===name) return;
+  if(!poolNames().includes(name)){ toast('该角色不在我方池中',true); return; }
+  if(usage(name)>=LIMIT){ toast('「'+name+'」已上场 '+LIMIT+' 次',true); return; }
+  it.st.slots[ki]=name; state.selected=null;
+  save(); renderLane(); renderPool();
+}
+function addStage(type){
+  if(state.view!=='edit') return;
+  const seg={id:uid(),kind:'stage',pick:0,collapsed:false,stages:[blankStage(type)]};
+  seg.stages[0].name='节点 '+(pk().route.length+1)+' · '+TYPE_LABEL[type];
+  pk().route.push(seg); save(); renderLane(); toast('已添加'+TYPE_LABEL[type]);
+}
+function addBranch(){
+  if(state.view!=='edit') return;
+  const a=blankStage('elite'), b=blankStage('elite');
+  a.name='A 路 · 精英'; b.name='B 路 · 精英';
+  pk().route.push({id:uid(),kind:'branch',pick:0,collapsed:false,stages:[a,b]});
+  save(); renderLane(); toast('已添加二选一分支');
+}
+function clearAll(){
+  if(state.view!=='edit') return;
+  if(!confirm('清空整条路线？')) return;
+  pk().route=[]; save(); renderLane(); toast('已清空');
+}
+function openStageEdit(sid){
+  const it=findStageById(sid); if(!it) return;
+  editingSid=sid; const st=it.st;
+  $('#edName').value=st.name||''; $('#edType').value=st.type;
+  $('#edNote').value=st.note||'';
+  pickWeak=st.weak.slice(); renderWeakPicker();
+  $('#stageMask').classList.add('on');
+}
+function renderWeakPicker(){
+  $('#edWeak').innerHTML=ELEMENTS.map(e=>`<button class="chip ${pickWeak.includes(e)?'on':''}" data-e="${e}">${e}</button>`).join('');
+  $('#edWeak').querySelectorAll('.chip').forEach(b=>{
+    b.onclick=()=>{
+      const e=b.dataset.e;
+      if(pickWeak.includes(e)) pickWeak=pickWeak.filter(x=>x!==e); else pickWeak.push(e);
+      renderWeakPicker();
+    };
+  });
+}
+function saveStageEdit(){
+  const it=findStageById(editingSid); if(!it) return;
+  it.st.name=$('#edName').value.trim()||TYPE_LABEL[$('#edType').value];
+  it.st.type=$('#edType').value;
+  it.st.note=$('#edNote').value.trim();
+  it.st.weak=pickWeak.slice();
+  save(); closeMask('stageMask'); renderLane(); toast('已保存');
+}
+
+/* ═════════ 点空位选人 ═════════ */
+function openSlotPicker(sid,ki){
+  const it=findStageById(sid); if(!it) return;
+  const picked=it.st.slots.filter(Boolean);
+  const filled=!!it.st.slots[ki]||picked.length>0;
+  slotPick={sid,ki,mode:filled?'replace':'fill',sel:picked.slice(0,4),f:{el:'全部',path:'全部'}};
+  const no=allStages().findIndex(x=>x.st.id===sid)+1;
+  $('#slotTitle').textContent='第 '+no+' 关 · 选择角色';
+  $('#slotSearch').value=''; $('#slotMask').classList.add('on');
+  renderSlotPicker();
+}
+function renderSlotPicker(){
+  const it=findStageById(slotPick.sid); if(!it) return;
+  const f=slotPick.f, q=$('#slotSearch').value.trim().toLowerCase();
+  $('#slotFilters').innerHTML=
+    `<button class="chip ${f.el==='全部'?'on':''}" data-sf="el" data-v="全部">全属性</button>`+
+    ELEMENTS.map(e=>`<button class="chip ${f.el===e?'on':''}" data-sf="el" data-v="${e}">${e}</button>`).join('')+
+    `<button class="chip ${f.path==='全部'?'on':''}" data-sf="path" data-v="全部">全命途</button>`+
+    PATHS.map(p=>`<button class="chip ${f.path===p?'on':''}" data-sf="path" data-v="${p}">${p}</button>`).join('');
+  $('#slotFilters').querySelectorAll('.chip[data-sf]').forEach(b=>{
+    b.onclick=()=>{ slotPick.f[b.dataset.sf]=b.dataset.v; renderSlotPicker(); };
+  });
+  const stageChars=new Set(it.st.slots.filter(Boolean));
+  const list=poolNames().map(findChar).filter(c=>c
+    &&(f.el==='全部'||c.e===f.el)&&(f.path==='全部'||c.p===f.path)
+    &&(!q||c.n.toLowerCase().includes(q)));
+  $('#slotGrid').innerHTML=list.length?list.map(c=>{
+    const use=usage(c.n), here=stageChars.has(c.n);
+    const full=use>=LIMIT&&!here, dup=(slotPick.mode==='fill')&&here;
+    return cardHTML(c,{selected:slotPick.sel.includes(c.n),disabled:full||dup,showUsed:true});
+  }).join(''):'<div style="color:#5d6683;font-size:12px;padding:18px;text-align:center;grid-column:1/-1">没有可用角色</div>';
+  $('#slotGrid').querySelectorAll('.pcard').forEach(el=>{
+    el.onclick=()=>{
+      if(el.classList.contains('dis')) return;
+      const n=el.dataset.name, i=slotPick.sel.indexOf(n);
+      if(i>-1) slotPick.sel.splice(i,1);
+      else{ if(slotPick.sel.length>=SLOT_MAX){ toast('最多选 '+SLOT_MAX+' 名',true); return; } slotPick.sel.push(n); }
+      renderSlotPicker();
+    };
+  });
+  $('#slotCount').textContent=slotPick.sel.length;
+}
+function confirmSlotPick(){
+  const it=findStageById(slotPick.sid);
+  if(!it){ closeMask('slotMask'); return; }
+  if(slotPick.mode==='replace'){
+    const sel=slotPick.sel.slice(0,4);
+    it.st.slots=[null,null,null,null];
+    let filled=0;
+    sel.forEach((n,i)=>{ if(usage(n)<LIMIT){ it.st.slots[i]=n; filled++; } });
+    save(); closeMask('slotMask'); renderLane(); renderPool();
+    toast(filled?('已更新为 '+filled+' 名角色'):'已清空本关角色'); return;
+  }
+  if(!slotPick.sel.length){ toast('还没选角色',true); return; }
+  const ki=slotPick.ki, empties=[];
+  it.st.slots.forEach((v,i)=>{ if(!v) empties.push(i); });
+  empties.sort((a,b)=>((a-ki+4)%4)-((b-ki+4)%4));
+  let n=0, filled=0;
+  for(const idx of empties){
+    if(n>=slotPick.sel.length) break;
+    const name=slotPick.sel[n];
+    if(usage(name)>=LIMIT){ n++; continue; }
+    it.st.slots[idx]=name; n++; filled++;
+  }
+  save(); closeMask('slotMask'); renderLane(); renderPool();
+  toast('已填入 '+filled+' 名角色');
+}
+
+/* ═════════ 角色池 ═════════ */
+function poolFilterHTML(){
+  const f=state.f2;
+  return `<button class="chip ${f.el==='全部'?'on':''}" data-pf="el" data-v="全部" style="font-size:10px;padding:3px 7px">全属性</button>`+
+    ELEMENTS.map(e=>`<button class="chip ${f.el===e?'on':''}" data-pf="el" data-v="${e}" style="font-size:10px;padding:3px 7px">${e}</button>`).join('')+
+    `<button class="chip ${f.path==='全部'?'on':''}" data-pf="path" data-v="全部" style="font-size:10px;padding:3px 7px">全命途</button>`+
+    PATHS.map(p=>`<button class="chip ${f.path===p?'on':''}" data-pf="path" data-v="${p}" style="font-size:10px;padding:3px 7px">${p}</button>`).join('');
+}
+function renderPool(){
+  if(state.view!=='preview') return;
+  const q=($('#search2').value||'').trim().toLowerCase();
+  const f=state.f2, pf=$('#poolFilters');
+  pf.innerHTML=poolFilterHTML();
+  pf.querySelectorAll('.chip[data-pf]').forEach(b=>{
+    b.onclick=()=>{ state.f2[b.dataset.pf]=b.dataset.v; renderPool(); };
+  });
+  const list=poolNames().map(findChar).filter(c=>c
+    &&(f.el==='全部'||c.e===f.el)&&(f.path==='全部'||c.p===f.path)
+    &&(!q||c.n.toLowerCase().includes(q)));
+  $('#poolCount').textContent=list.length+' 名';
+  const box=$('#poolList');
+  box.innerHTML=list.length?list.map(c=>{
+    const use=usage(c.n), out=use>=LIMIT;
+    return cardHTML(c,{showUsed:true,drag:!out,disabled:out,selected:state.selected===c.n});
+  }).join(''):'<div style="color:#5d6683;font-size:11.5px;padding:16px 0;text-align:center">没有符合条件的角色</div>';
+  box.querySelectorAll('.pcard').forEach(card=>{
+    const name=card.dataset.name;
+    if(card.classList.contains('dis')){ card.onclick=()=>toast('「'+name+'」已用完',true); return; }
+    card.addEventListener('dragstart',ev=>{
+      ev.dataTransfer.setData('text/plain',JSON.stringify({from:'pool',name}));
+      ev.dataTransfer.effectAllowed='copy'; card.classList.add('dragging');
+    });
+    card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+    card.addEventListener('click',()=>{
+      state.selected=state.selected===name?null:name;
+      renderPool();
+      if(state.selected) toast('已选中「'+name+'」，点空位放入');
+    });
+  });
+}
+
+/* ═════════ 关卡包信息 ═════════ */
+function openPackInfo(){
+  const p=pk();
+  $('#piTitle').value=p.title||''; $('#piSub').value=p.sub||'';
+  $('#piDiff').value=p.difficulty||''; $('#piUpd').value=p.updated||today();
+  $('#packInfoMask').classList.add('on');
+}
+function savePackInfo(){
+  const p=pk();
+  p.title=$('#piTitle').value.trim()||'未命名关卡包';
+  p.sub=$('#piSub').value.trim();
+  p.difficulty=$('#piDiff').value.trim();
+  p.updated=$('#piUpd').value.trim()||today();
+  save(); closeMask('packInfoMask'); renderPackSel(); renderLaneHead();
+  toast('已保存');
+}
+
+/* ═════════ 导出 / 导入 ═════════ */
+function buildExport(){
+  return {
+    updated:today(),
+    roster:state.roster.map(c=>[c.n,c.e,c.p,c.r]),
+    packs:state.packs.map(p=>({
+      id:p.id, title:p.title, sub:p.sub, updated:p.updated, difficulty:p.difficulty,
+      buffed:p.buffed, trial:p.trial, partners:p.partners,
+      banEls:p.banEls, banPaths:p.banPaths,
+      route:p.route.map(s=>({k:s.kind,p:s.pick||0,
+        st:s.stages.map(x=>({n:x.name,ty:x.type,w:x.weak||[],no:x.note||''}))}))
+    }))
+  };
+}
+function openExport(){
+  const json=JSON.stringify(buildExport(),null,1);
+  $('#expJson').value=json;
+  $('#expLen').textContent=json.length;
+  $('#expPacks').textContent=state.packs.length;
+  $('#exportMask').classList.add('on');
+}
+function copyExport(){
+  const ta=$('#expJson'); ta.select();
+  try{ navigator.clipboard.writeText(ta.value).then(()=>toast('已复制'),()=>{document.execCommand('copy');toast('已复制');}); }
+  catch(e){ document.execCommand('copy'); toast('已复制'); }
+}
+function downloadExport(){
+  const json=JSON.stringify(buildExport(),null,1);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='stage-configs.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1200);
+  toast('已下载 stage-configs.json');
+}
+function openImport(){ $('#impJson').value=''; $('#importMask').classList.add('on'); }
+function doImport(){
+  let d=null;
+  try{ d=JSON.parse($('#impJson').value.trim()); }catch(e){ toast('JSON 格式有误',true); return; }
+  if(!d||!Array.isArray(d.packs)||!d.packs.length){ toast('找不到 packs 数组',true); return; }
+  if(!confirm('导入会替换当前全部关卡包，确定？')) return;
+  state.roster=(Array.isArray(d.roster)&&d.roster.length)
+    ? d.roster.map(a=>({n:a[0],e:a[1],p:a[2],r:a[3],avatar:''}))
+    : state.roster;
+  state.packs=d.packs.map(normPack);
+  state.cur=0; state.view='edit'; state.step=1;
+  $('#btnToggle').textContent='▶ 预览玩家视角'; $('#btnToggle').classList.remove('on');
+  save(); applyMode(); renderPackSel(); goStep(1);
+  closeMask('importMask'); toast('已导入 '+state.packs.length+' 个关卡包');
+}
+
+/* ═════════ 角色库 ═════════ */
+function openRosterModal(){
+  $('#ncEl').innerHTML=ELEMENTS.map(e=>`<option>${e}</option>`).join('');
+  $('#ncPath').innerHTML=PATHS.map(p=>`<option>${p}</option>`).join('');
+  renderRosterList(); $('#rosterMask').classList.add('on');
+}
+function renderRosterList(){
+  const q=($('#rosterSearch').value||'').trim().toLowerCase();
+  const list=state.roster.filter(c=>!q||c.n.toLowerCase().includes(q));
+  $('#rosterTotal').textContent=state.roster.length;
+  $('#rosterList').innerHTML=list.map(c=>
+    `<div class="rrow">
+      <span class="rav">${c.avatar?`<img src="${c.avatar}" style="width:100%;height:100%;object-fit:cover">`:c.n.slice(0,1)}</span>
+      <span style="width:8px;height:8px;border-radius:50%;background:${elColor(c.e)};flex:0 0 auto"></span>
+      <span class="rname">${c.n}</span>
+      <span class="rmeta">${c.e} · ${c.p} · ${c.r}★</span>
+      <button class="icon-btn" onclick="pickAvatar('${c.n.replace(/'/g,"\\'")}')" title="上传头像">图</button>
+      <button class="icon-btn danger" onclick="delChar('${c.n.replace(/'/g,"\\'")}')">✕</button>
+    </div>`).join('')||'<div style="color:#5d6683;font-size:11.5px;padding:10px 0">没有角色</div>';
+}
+function pickAvatar(n){ avatarTarget=n; $('#avFile').click(); }
+$('#avFile').addEventListener('change',ev=>{
+  const f=ev.target.files&&ev.target.files[0];
+  if(!f||!avatarTarget) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const S=96, cv=document.createElement('canvas'); cv.width=S; cv.height=S;
+      const ctx=cv.getContext('2d'), s=Math.max(S/img.width,S/img.height);
+      ctx.drawImage(img,(S-img.width*s)/2,(S-img.height*s)/2,img.width*s,img.height*s);
+      const c=findChar(avatarTarget);
+      if(c){ c.avatar=cv.toDataURL('image/jpeg',.82); save(); renderRosterList(); renderStep();
+        if(state.step===laneStep()&&state.view==='preview') renderPool(); toast('头像已更新'); }
+      avatarTarget=null; ev.target.value='';
+    };
+    img.onerror=()=>toast('图片读取失败',true);
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+});
+function delChar(name){
+  state.packs.forEach(p=>{
+    p.route.forEach(seg=>seg.stages.forEach(st=>{ st.slots=st.slots.map(x=>x===name?null:x); }));
+    p.buffed=p.buffed.filter(n=>n!==name); p.trial=p.trial.filter(n=>n!==name);
+    p.partners=p.partners.filter(n=>n!==name);
+  });
+  state.roster=state.roster.filter(c=>c.n!==name);
+  state.others=state.others.filter(n=>n!==name);
+  if(state.borrow===name) state.borrow=null;
+  save(); renderRosterList(); renderStep();
+}
+function addChar(){
+  const n=$('#ncName').value.trim();
+  if(!n){ toast('请填写角色名',true); return; }
+  if(state.roster.some(c=>c.n===n)){ toast('角色已存在',true); return; }
+  state.roster.push({n,e:$('#ncEl').value,p:$('#ncPath').value,r:pickRarity,v:$('#ncVer').value.trim(),avatar:''});
+  $('#ncName').value=''; $('#ncVer').value='';
+  save(); renderRosterList(); renderStep(); toast('已添加「'+n+'」');
+}
+function pickRar(b){
+  pickRarity=Number(b.dataset.r);
+  document.querySelectorAll('#ncRar .chip').forEach(x=>x.classList.toggle('on',x===b));
+}
+function resetRoster(){
+  if(!confirm('恢复内置角色库？手动添加的角色会丢失（关卡包不受影响）。')) return;
+  state.roster=DEFAULT_ROSTER.map(a=>({n:a[0],e:a[1],p:a[2],r:a[3],avatar:''}));
+  save(); renderRosterList(); renderStep(); toast('已恢复默认');
+}
+
+/* ═════════ 通用 ═════════ */
+function closeMask(id){ $('#'+id).classList.remove('on'); }
+document.querySelectorAll('.mask').forEach(m=>{
+  m.addEventListener('click',ev=>{ if(ev.target===m) m.classList.remove('on'); });
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape') document.querySelectorAll('.mask.on').forEach(m=>m.classList.remove('on'));
+});
+$('#search2').addEventListener('input',renderPool);
+$('#slotSearch').addEventListener('input',renderSlotPicker);
+$('#rosterSearch').addEventListener('input',renderRosterList);
+
+load(); applyMode(); renderPackSel(); goStep(1);
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
