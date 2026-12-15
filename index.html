@@ -99,6 +99,42 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:700;color:#0a0d16}
 .pav img{width:100%;height:100%;object-fit:cover;display:block}
+.pav{position:relative}
+.spr{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1/1;
+  display:block;background-image:url(avatars.webp);background-repeat:no-repeat;
+  border-radius:inherit;pointer-events:none}
+/* ── 官方图鉴风竖卡 ── */
+.grid.tiles{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.slot-grid.tiles{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.pcard.tile{flex-direction:column;align-items:stretch;padding:0;gap:0;border-radius:8px;
+  background:linear-gradient(180deg,#232a3f,#141826);border:1px solid rgba(255,255,255,.09)}
+.pcard.tile::after{display:none}
+.pcard.tile .pav{width:100%;height:88px;border-radius:7px 7px 0 0;border:0;overflow:hidden;
+  border-bottom:1px solid rgba(0,0,0,.55);font-size:16px;font-weight:800;color:rgba(255,255,255,.42);
+  text-shadow:0 1px 6px rgba(0,0,0,.7);
+  background:linear-gradient(168deg,color-mix(in srgb,var(--c,#888) 34%,#0a0d16) 0%,#0b0e17 72%)}
+.pcard.tile .pav img+*,.pcard.tile .pav span{pointer-events:none}
+.pcard.tile .pav::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.1) 0%,rgba(0,0,0,0) 46%,rgba(6,9,16,.22) 100%)}
+.pcard.tile .pav img{filter:brightness(1.3) saturate(1.08) contrast(1.05)}
+.pcard.tile.dis .pav img{filter:brightness(.8) saturate(.5)}
+.pcard.tile .pav img{object-position:50% 18%}
+.pcard.tile .tk{position:absolute;font-size:8.5px;font-weight:800;line-height:1;z-index:3;
+  padding:2px 3px;border-radius:3px;letter-spacing:0}
+.pcard.tile .tk-p{top:3px;left:3px;background:rgba(8,11,18,.8);color:#dfe4f2;border:1px solid rgba(255,255,255,.22)}
+.pcard.tile .tk-e{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;
+  background:var(--c,#888);box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.pcard.tile .pin{flex-direction:row;align-items:center;justify-content:space-between;gap:3px;
+  padding:3px 5px;background:rgba(6,8,14,.94)}
+.pcard.tile .pname{font-size:9.8px;line-height:1.4;flex:1 1 auto;min-width:0;text-align:left}
+.pcard.tile .pstar{font-size:7.6px;font-weight:800;color:#a98f63;flex:0 0 auto;letter-spacing:-.3px}
+.pcard.tile .pstar.r5{color:var(--gold)}
+.pcard.tile .bg{bottom:auto;top:auto;right:3px;bottom:calc(100% - 96px);font-size:7.4px;
+  border-radius:3px;padding:1px 3px}
+.pcard.tile .cnt{position:absolute;left:3px;bottom:calc(100% - 92px);margin:0;font-size:7.6px;
+  background:rgba(8,11,18,.82);padding:1px 3px;border-radius:3px;z-index:3}
+.pcard.tile.sel{background:linear-gradient(180deg,#3a3320,#191b26);border-color:var(--gold)}
+.pcard.tile.sel::before{top:auto;bottom:calc(100% - 92px);right:3px;z-index:4}
 .pin{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
 .pname{font-size:11.8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0f2fa}
 .pmeta{font-size:9.3px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -217,11 +253,31 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:linear-gradient(90deg,var(--gold),transparent)}
 .pack-t{font-size:16px;font-weight:800;color:#fff;letter-spacing:.03em;margin-bottom:5px}
 .pack-s{font-size:11.5px;color:var(--dim);line-height:1.7;margin-bottom:11px;min-height:34px}
-.pack-m{display:flex;gap:6px;flex-wrap:wrap;font-size:10px;color:#8b94b2}
+.pack-m{display:flex;gap:6px;flex-wrap:wrap;font-size:10px;color:#8b94b2;padding-right:86px}
 .pack-m span{padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
 .pack-go{position:absolute;right:14px;bottom:13px;font-size:11px;color:var(--gold);font-weight:700}
 .pack-empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--dim);font-size:13px;line-height:2;
   border:1px dashed rgba(150,138,255,.28);border-radius:14px}
+.crumb{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.crumb b{color:var(--gold);font-weight:700}
+.diff-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:11px;margin-top:4px}
+.diff{position:relative;padding:14px 14px 36px;border-radius:12px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);transition:.18s;overflow:hidden;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.diff:hover{border-color:rgba(233,200,131,.65);transform:translateY(-2px);
+  box-shadow:0 12px 30px rgba(233,200,131,.14)}
+.diff::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;
+  background:linear-gradient(90deg,rgba(233,200,131,.9),transparent)}
+.diff-t{font-size:15px;font-weight:800;color:#fff;margin-bottom:5px}
+.diff-s{font-size:11px;color:var(--dim);line-height:1.65;min-height:32px}
+.diff-m{display:flex;gap:5px;flex-wrap:wrap;font-size:9.5px;color:#8b94b2;margin-top:8px}
+.diff-m span{padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08)}
+.diff-m span.hot{color:#ffb3a8;border-color:rgba(255,95,77,.4)}
+.diff-go{position:absolute;right:12px;bottom:11px;font-size:10.5px;color:var(--gold);font-weight:700}
+.diff-done{position:absolute;left:0;top:0;font-size:8.5px;font-weight:800;color:#04231a;
+  background:#45e0a8;padding:1px 7px;border-radius:0 0 5px 0}
+.pack-m span.hot{color:#ffb3a8;border-color:rgba(255,95,77,.4)}
 
 .mask{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   padding:18px;background:rgba(3,5,10,.82);backdrop-filter:blur(6px)}
@@ -261,6 +317,7 @@ footer{position:relative;z-index:0;text-align:center;padding:6px 18px 96px;
   .step span{display:none}
   .slot-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
   .pack-list{grid-template-columns:1fr}
+  .diff-list{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -272,11 +329,13 @@ footer{position:relative;z-index:0;text-align:center;padding:6px 18px 96px;
   <div class="sp"></div>
   <div class="pill">可用 <b id="pAvail">0</b></div>
   <div class="pill">关卡 <b id="pStage">0</b></div>
-  <button class="btn ghost" id="btnBack" onclick="backToList()" style="display:none">← 换一套关卡</button>
+  <div class="crumb" id="crumb"></div>
+  <button class="btn ghost" id="btnBack" onclick="backToPeriods()" style="display:none">← 换一期</button>
   <button class="btn ghost" onclick="resetPack()" id="btnReset" style="display:none">重置本套</button>
 </header>
 
 <main class="view" id="viewList"></main>
+<main class="view" id="viewDiff" hidden></main>
 <main class="view" id="viewMain" hidden></main>
 
 <main class="view" id="viewFight" hidden>
@@ -323,24 +382,26 @@ const TYPE_LABEL={mob:'普通关',elite:'精英关',boss:'BOSS 关'};
 const TYPE_CLS={mob:'t-mob',elite:'t-elite',boss:'t-boss'};
 const LIMIT=2, SLOT_MAX=4;
 const CFG_URL='stage-configs.json';
-const KS='sr-player-v2:';
+const KS='sr-player-v3:';
 
 /* 兜底配置：config 文件读不到时用 */
 const FALLBACK={
   updated:'2026-12-15',
-  packs:[{
-    id:'demo', title:'示例关卡 · 请让创作者发布配置',
-    sub:'网页没有读到 stage-configs.json，这是内置的演示关卡。',
-    updated:'2026-12-15', difficulty:'演示',
+  periods:[{
+    id:'demo', name:'示例期 · 请让创作者发布配置',
+    desc:'网页没有读到 stage-configs.json，这是内置演示数据。',
     buffed:['流萤','希儿'], trial:['三月七','白露','停云','姬子'],
     partners:['三月七'], banEls:[], banPaths:[],
-    route:[
-      {k:'stage',p:0,st:[{n:'第一波 · 杂兵清场',ty:'mob',w:['冰','量子'],no:'低韧性，快速处理'}]},
-      {k:'branch',p:0,st:[
-        {n:'A 路 · 精英守卫',ty:'elite',w:['火','虚数'],no:'高护盾，注意破盾节奏'},
-        {n:'B 路 · 机械集群',ty:'elite',w:['雷','风'],no:'单位多，适合群攻'}]},
-      {k:'stage',p:0,st:[{n:'最终 BOSS',ty:'boss',w:['雷','风','量子'],no:'分三阶段，第二阶段召唤小怪，建议带盾/奶'}]}
-    ]
+    diffs:[{
+      id:'d1', name:'普通', desc:'关卡较少的演示路线',
+      route:[
+        {k:'stage',p:0,st:[{n:'第一波 · 杂兵清场',ty:'mob',w:['冰','量子'],no:'低韧性，快速处理'}]},
+        {k:'branch',p:0,st:[
+          {n:'A 路 · 精英守卫',ty:'elite',w:['火','虚数'],no:'高护盾，注意破盾节奏'},
+          {n:'B 路 · 机械集群',ty:'elite',w:['雷','风'],no:'单位多，适合群攻'}]},
+        {k:'stage',p:0,st:[{n:'最终 BOSS',ty:'boss',w:['雷','风','量子'],no:'分三阶段，第二阶段召唤小怪'}]}
+      ]
+    }]
   }]
 };
 
@@ -368,15 +429,17 @@ const DEFAULT_ROSTER=[
 
 /* ═════════ 状态 ═════════ */
 let state={
-  view:'list',                 // list | play
-  packs:[], updated:'',
-  pack:null, packId:'',
+  view:'list',                 // list | diff | play
+  periods:[], updated:'',
+  periodId:'', diffId:'',
   roster:[], buffed:[], trial:[], partners:[], banEls:[], banPaths:[],
   borrow:null, others:[], trialOut:[],
   route:[], step:1,
   f:{el:'全部',path:'全部',rar:0}, f2:{el:'全部',path:'全部'},
   selected:null, loadNote:''
 };
+const P=()=>state.periods.find(p=>p.id===state.periodId);
+const DF=()=>{ const p=P(); return p?p.diffs.find(d=>d.id===state.diffId):null; };
 let slotPick={sid:null,ki:0,mode:'fill',sel:[],f:{el:'全部',path:'全部'}};
 
 const $=s=>document.querySelector(s);
@@ -387,7 +450,16 @@ function toast(msg,err){
 }
 function elColor(e){ return getComputedStyle(document.documentElement).getPropertyValue('--el-'+e).trim()||'#888'; }
 const findChar=n=>state.roster.find(c=>c.n===n);
-const av=c=>c.avatar?`<img src="${c.avatar}" alt="">`:c.n.slice(0,1);
+const AV_COLS=12, AV_ROWS=8;
+const AV_POS={"万敌": [0, 0], "三月七": [1, 0], "三月七·巡猎": [2, 0], "不死途": [3, 0], "丹恒": [4, 0], "丹恒·腾荒": [5, 0], "丹恒·饮月": [6, 0], "乱破": [7, 0], "云璃": [8, 0], "佩拉": [9, 0], "停云": [10, 0], "克拉拉": [11, 0], "刃": [0, 1], "刻律德菈": [1, 1], "加拉赫": [2, 1], "千冶·刃": [3, 1], "卡芙卡": [4, 1], "卢卡": [5, 1], "吉尔伽美什": [6, 1], "大丽花": [7, 1], "大黑塔": [8, 1], "失乡客": [9, 1], "姬子": [10, 1], "姬子·启行": [11, 1], "娜塔莎": [0, 2], "寒鸦": [1, 2], "布洛妮娅": [2, 2], "希儿": [3, 2], "希露瓦": [4, 2], "开拓者·同谐": [5, 2], "开拓者·存护": [6, 2], "开拓者·欢愉": [7, 2], "开拓者·毁灭": [8, 2], "开拓者·终末": [9, 2], "开拓者·记忆": [10, 2], "彦卿": [11, 2], "忘归人": [0, 3], "托帕&账账": [1, 3], "昔涟": [2, 3], "星期日": [3, 3], "星神·阿哈": [4, 3], "景元": [5, 3], "杰帕德": [6, 3], "桂乃芬": [7, 3], "桑博": [8, 3], "椒丘": [9, 3], "波提欧": [10, 3], "流萤": [11, 3], "流萤·未光": [0, 4], "海瑟音": [1, 4], "火花": [2, 4], "灵砂": [3, 4], "爻光": [4, 4], "玲可": [5, 4], "瓦尔特": [6, 4], "白厄": [7, 4], "白露": [8, 4], "真珠": [9, 4], "真理医生": [10, 4], "知更鸟": [11, 4], "知更鸟·晴歌": [0, 5], "砂金": [1, 5], "砂金·戏浪": [2, 5], "符玄": [3, 5], "米沙": [4, 5], "素裳": [5, 5], "绯英": [6, 5], "缇宝": [7, 5], "罗刹": [8, 5], "翡翠": [9, 5], "耀嘉音": [10, 5], "艾丝妲": [11, 5], "艾莲": [0, 6], "花火": [1, 6], "藿藿": [2, 6], "虎克": [3, 6], "貊泽": [4, 6], "赛飞儿": [5, 6], "远坂凛": [6, 6], "遐蝶": [7, 6], "那刻夏": [8, 6], "银枝": [9, 6], "银狼": [10, 6], "镜流": [11, 6], "长夜月": [0, 7], "阮·梅": [1, 7], "阿兰": [2, 7], "阿格莱雅": [3, 7], "雪衣": [4, 7], "青雀": [5, 7], "风堇": [6, 7], "飞霄": [7, 7], "驭空": [8, 7], "黄泉": [9, 7], "黑塔": [10, 7], "黑天鹅": [11, 7]};
+function av(c){
+  if(c.avatar) return `<img src="${c.avatar}" alt="">`;
+  const p=AV_POS[c.n];
+  if(!p) return c.n.slice(0,1);
+  const x=(p[0]*100/(AV_COLS-1)).toFixed(3), y=(p[1]*100/(AV_ROWS-1)).toFixed(3);
+  return `<i class="spr" style="background-size:${AV_COLS*100}% ${AV_ROWS*100}%;background-position:${x}% ${y}%"></i>`;
+}
+const PATH_ABBR={'毁灭':'毁','巡猎':'巡','智识':'智','同谐':'谐','虚无':'虚','存护':'存','丰饶':'丰','记忆':'忆'};
 
 /* ═════════ 判定 ═════════ */
 function isBanned(c){ return state.banEls.includes(c.e)||state.banPaths.includes(c.p); }
@@ -420,13 +492,12 @@ function usedNamesCount(){
 /* ═════════ 启动 / 配置加载 ═════════ */
 async function boot(){
   await loadConfig();
-  renderPackList();
-  window.addEventListener('resize',()=>{});
+  initRoute();
 }
 async function loadConfig(){
   let cfg=null;
   if(location.protocol==='file:'){
-    state.loadNote='本地双击打开无法读取配置文件';
+    state.loadNote='本地双击打开读不到配置文件';
   }else{
     try{
       const res=await fetch(CFG_URL+'?t='+Date.now(),{cache:'no-store'});
@@ -434,49 +505,82 @@ async function loadConfig(){
       else state.loadNote='配置文件返回 '+res.status;
     }catch(e){ state.loadNote='配置文件读取失败'; }
   }
-  if(!cfg || !Array.isArray(cfg.packs) || !cfg.packs.length){
+  if(!cfg || (!Array.isArray(cfg.periods)&&!Array.isArray(cfg.packs))){
     cfg=FALLBACK;
     state.loadNote=state.loadNote||'未找到配置文件';
   }
-  state.packs=cfg.packs;
+  state.periods=normalizePeriods(cfg);
   state.updated=cfg.updated||'';
   state._rosterSrc = Array.isArray(cfg.roster)&&cfg.roster.length ? cfg.roster : DEFAULT_ROSTER;
+}
+/* 兼容旧版「关卡包」结构：一个包 → 一期 + 一个默认难度 */
+function normalizePeriods(cfg){
+  const src = Array.isArray(cfg.periods) ? cfg.periods : (cfg.packs||[]).map(p=>({
+    id:p.id, name:p.title||'未命名期', desc:p.sub||'',
+    buffed:p.buffed||[], trial:p.trial||[], partners:p.partners||[],
+    banEls:p.banEls||[], banPaths:p.banPaths||[],
+    diffs:[{id:'d0', name:'默认难度', desc:p.difficulty||'', route:p.route||[]}]
+  }));
+  return src.map((p,i)=>({
+    id:p.id||('p'+i),
+    name:p.name||p.title||('第 '+(i+1)+' 期'),
+    desc:p.desc||p.sub||'',
+    buffed:p.buffed||[], trial:p.trial||[], partners:p.partners||[],
+    banEls:p.banEls||[], banPaths:p.banPaths||[],
+    diffs:(p.diffs||[]).map((d,j)=>({
+      id:d.id||('d'+i+'_'+j),
+      name:d.name||('难度 '+(j+1)),
+      desc:d.desc||'',
+      route:(d.route||[]).map((s,k)=>({
+        id:'s'+i+'_'+j+'_'+k,
+        kind:(s.k==='branch'||s.kind==='branch')?'branch':'stage',
+        pick:s.p||s.pick||0, collapsed:false,
+        stages:((s.st||s.stages||[]).map((x,m)=>({
+          id:'t'+i+'_'+j+'_'+k+'_'+m,
+          name:x.n||x.name||'',
+          type:x.ty||x.type||'mob',
+          weak:Array.isArray(x.w)?x.w:(Array.isArray(x.weak)?x.weak:[]),
+          note:x.no||x.note||'',
+          slots:[null,null,null,null]
+        })))
+      })).filter(s=>s.stages.length)
+    }))
+  }));
 }
 function rosterFrom(src){
   return src.map(a=>({n:a[0],e:a[1],p:a[2],r:a[3],avatar:''}));
 }
 
-/* ═════════ 关卡包列表 ═════════ */
-function renderPackList(){
-  state.view='list';
-  $('#viewList').hidden=false; $('#viewMain').hidden=true; $('#viewFight').hidden=true;
-  $('#steps').innerHTML='';
+/* ═════════ 一期列表 ═════════ */
+function renderPeriods(){
+  state.view='list'; state.periodId=''; state.diffId='';
+  $('#viewList').hidden=false; $('#viewDiff').hidden=true;
+  $('#viewMain').hidden=true; $('#viewFight').hidden=true;
+  $('#steps').innerHTML=''; const cr=$('#crumb'); if(cr) cr.innerHTML='';
   $('#btnBack').style.display='none'; $('#btnReset').style.display='none';
   $('#pAvail').textContent='—'; $('#pStage').textContent='—';
 
   const note = state.loadNote
-    ? `<div style="font-size:11px;color:#ffb3a8;margin-bottom:10px">⚠ ${state.loadNote}，正在显示内置演示配置。若你是玩家，请让创作者上传 stage-configs.json。</div>`
+    ? `<div style="font-size:11px;color:#ffb3a8">⚠ ${state.loadNote}，正在显示内置演示数据。若你是玩家，请让创作者上传 stage-configs.json。</div>`
     : '';
-  const cards = state.packs.map(p=>{
-    const segs=(p.route||[]).length;
-    const sts=(p.route||[]).reduce((a,s)=>a+(s.st||s.stages||[]).length,0);
-    const boss=(p.route||[]).some(s=>(s.st||s.stages||[]).some(x=>(x.ty||x.type)==='boss'));
-    return `<div class="pack" onclick="openPack('${p.id}')">
-      <div class="pack-t">${p.title||'未命名关卡'}</div>
-      <div class="pack-s">${p.sub||''}</div>
+  const cards = state.periods.map(p=>{
+    const stages=p.diffs.reduce((a,d)=>a+d.route.reduce((b,s)=>b+s.stages.length,0),0);
+    const boss=p.diffs.some(d=>d.route.some(s=>s.stages.some(x=>x.type==='boss')));
+    return `<div class="pack" onclick="openPeriod('${p.id}')">
+      <div class="pack-t">${p.name}</div>
+      <div class="pack-s">${p.desc||'未填写简介'}</div>
       <div class="pack-m">
-        <span>${segs} 段路线</span><span>${sts} 个关卡</span>
-        ${boss?'<span style="color:#ffb3a8">含 BOSS</span>':''}
-        ${p.difficulty?`<span>${p.difficulty}</span>`:''}
-        ${p.updated?`<span>更新 ${p.updated}</span>`:''}
+        <span>${p.diffs.length} 个难度</span><span>${stages} 个关卡</span>
+        ${boss?'<span class="hot">含 BOSS</span>':''}
+        <span>强化 ${p.buffed.length}</span><span>试用 ${p.trial.length}</span>
       </div>
-      <div class="pack-go">开始配队 →</div>
+      <div class="pack-go">选择难度 →</div>
     </div>`;
   }).join('');
 
   $('#viewList').innerHTML=`<div class="shead">
-      <div class="shead-row"><span class="stitle">选择要挑战的关卡</span>
-        <span class="sdesc">点一套关卡 → 选角色 → 排到关卡里。你的配队只存在你自己浏览器上。</span>
+      <div class="shead-row"><span class="stitle">选择期数</span>
+        <span class="sdesc">先选一期 → 再选难度。同一期的强化角色、试用角色、禁用规则是共用的，难度只改变关卡数量与内容。</span>
         <span class="sp"></span>
         <span class="pill">配置更新 <b>${state.updated||'—'}</b></span>
         <button class="btn ghost" onclick="refreshConfig()">刷新配置</button>
@@ -488,32 +592,107 @@ function renderPackList(){
 async function refreshConfig(){
   toast('正在刷新…');
   await loadConfig();
-  renderPackList();
-  toast(state.loadNote?'刷新完成（用的是内置演示配置）':'已是最新配置');
+  renderPeriods();
+  toast(state.loadNote?'刷新完成（演示数据）':'已是最新配置');
 }
 
-/* ═════════ 打开一套关卡 ═════════ */
-function openPack(id){
-  const p=state.packs.find(x=>x.id===id);
-  if(!p){ toast('关卡不存在',true); return; }
-  state.pack=p; state.packId=id;
+/* ═════════ 一期下的难度列表 ═════════ */
+function openPeriod(id){
+  state.periodId=id; navPush('diff',{pid:id}); renderDiffs();
+}
+function renderDiffs(){
+  const p=P(); if(!p) return renderPeriods();
+  state.view='diff'; state.diffId='';
+  $('#viewList').hidden=true; $('#viewDiff').hidden=false;
+  $('#viewMain').hidden=true; $('#viewFight').hidden=true;
+  $('#steps').innerHTML='';
+  const cr=$('#crumb'); if(cr) cr.innerHTML=`<b>${p.name}</b> · 选择难度`;
+  $('#btnBack').style.display=''; $('#btnReset').style.display='none';
+  $('#pAvail').textContent='—'; $('#pStage').textContent='—';
+
+  const cards=p.diffs.map(d=>{
+    const n=d.route.reduce((a,s)=>a+s.stages.length,0);
+    const br=d.route.filter(s=>s.kind==='branch').length;
+    const boss=d.route.some(s=>s.stages.some(x=>x.type==='boss'));
+    const done=hasSave(p.id,d.id);
+    return `<div class="diff" onclick="openDiff('${d.id}')">
+      ${done?'<span class="diff-done">已配队</span>':''}
+      <div class="diff-t">${d.name}</div>
+      <div class="diff-s">${d.desc||'　'}</div>
+      <div class="diff-m"><span>${n} 个关卡</span>${br?`<span>${br} 个分支</span>`:''}
+        ${boss?'<span class="hot">含 BOSS</span>':''}</div>
+      <div class="diff-go">进入配队 →</div>
+    </div>`;
+  }).join('');
+
+  const rule=[`强化 ${p.buffed.length} 名`,`试用 ${p.trial.length} 名`,`旅伴 ${p.partners.length} 名`]
+    .concat(p.banEls.length?['禁属性 '+p.banEls.join('/')]:[])
+    .concat(p.banPaths.length?['禁命途 '+p.banPaths.join('/')]:[]).join(' · ');
+
+  $('#viewDiff').innerHTML=`<div class="shead">
+      <div class="shead-row"><span class="stitle">${p.name} · 难度</span>
+        <span class="sdesc">本期共用：${rule}</span>
+        <span class="sp"></span>
+        <button class="btn ghost" onclick="backToPeriods()">← 换一期</button></div>
+      ${p.desc?`<div class="sdesc">${p.desc}</div>`:''}
+    </div>
+    <div class="diff-list">${cards||'<div class="pack-empty">这一期还没有配置难度</div>'}</div>`;
+}
+function backToPeriods(){ renderPeriods(); }
+
+/* ═════════ 路由：手机返回键逐级回退 ═════════ */
+let NAV_SILENT=false;
+function navPush(view,payload){
+  if(NAV_SILENT) return;
+  try{ history.pushState(Object.assign({v:view},payload||{}),'','#/'+view); }catch(e){}
+}
+function applyHistoryState(st){
+  NAV_SILENT=true;
+  try{
+    if(!st||!st.v||st.v==='list'){ renderPeriods(); return; }
+    if(st.v==='diff'){ state.periodId=st.pid; renderDiffs(); return; }
+    if(st.v==='main'||st.v==='fight'){
+      state.periodId=st.pid;
+      openDiff(st.did, st.step||1, true);
+      return;
+    }
+  } finally { NAV_SILENT=false; }
+}
+window.addEventListener('popstate',e=>applyHistoryState(e.state));
+function initRoute(){
+  let st=null; try{ st=history.state; }catch(e){}
+  if(st&&st.v) applyHistoryState(st);
+  else { NAV_SILENT=true; renderPeriods(); NAV_SILENT=false;
+         try{ history.replaceState({v:'list'},'','#/list'); }catch(e){} }
+}
+
+/* ═════════ 进入某个难度 ═════════ */
+function openDiff(id, step, silent){
+  const p=P(); if(!p) return;
+  const d=p.diffs.find(x=>x.id===id);
+  if(!d){ toast('难度不存在',true); return; }
+  if(!silent) navPush('main',{pid:p.id,did:id,step:step||1});
+  state.diffId=id;
   state.roster=rosterFrom(state._rosterSrc);
   state.buffed=(p.buffed||[]).filter(n=>findChar(n));
   state.trial=(p.trial||[]).filter(n=>findChar(n));
   state.partners=(p.partners||[]).filter(n=>findChar(n));
   state.banEls=p.banEls||[]; state.banPaths=p.banPaths||[];
   state.borrow=null; state.others=[]; state.trialOut=[];
-  state.route=buildRoute(p.route||[]);
+  state.route=buildRoute(d.route);
   restore();
-  state.view='play'; state.step=1;
-  $('#viewList').hidden=true;
+  applyGlobalSel();
+  state.view='play'; state.step=step||1;
+  $('#viewList').hidden=true; $('#viewDiff').hidden=true;
+  const cr=$('#crumb'); if(cr) cr.innerHTML=`<b>${p.name}</b> › <b>${d.name}</b>`;
   $('#btnBack').style.display=''; $('#btnReset').style.display='';
-  goStep(1);
-  toast('已进入「'+(p.title||'关卡')+'」');
+  const wasSilent=NAV_SILENT; NAV_SILENT=true;
+  try{ goStep(step||1); } finally { NAV_SILENT=wasSilent; }
+  if(!silent) toast('已进入「'+p.name+' · '+d.name+'」');
 }
 function buildRoute(src){
   return src.map(seg=>{
-    const stages=(seg.st||seg.stages||[]).map(x=>({
+    const stages=(seg.stages||seg.st||[]).map(x=>({
       id:uid(), name:x.n||x.name||'', type:x.ty||x.type||'mob',
       weak:Array.isArray(x.w)?x.w:(Array.isArray(x.weak)?x.weak:[]),
       note:x.no||x.note||'', slots:[null,null,null,null]
@@ -522,30 +701,65 @@ function buildRoute(src){
       pick:seg.p||seg.pick||0, collapsed:false, stages};
   }).filter(s=>s.stages.length);
 }
-function backToList(){
-  state.pack=null; renderPackList();
-}
 function resetPack(){
-  if(!confirm('清空这套关卡的配队？（关卡本身不变）')) return;
+  if(!confirm('清空这个难度的配队？（关卡本身不变）')) return;
   state.borrow=null; state.others=[]; state.trialOut=[];
   state.route.forEach(s=>{ s.pick=0; s.stages.forEach(x=>x.slots=[null,null,null,null]); });
-  persist(); goStep(1); toast('已重置本套配队');
+  persist(); goStep(1); toast('已重置本难度配队');
 }
 
-/* ═════════ 存档（按关卡包隔离） ═════════ */
+/* ═════════ 存档（按 期 + 难度 隔离） ═════════ */
+const saveKey=()=>KS+state.periodId+'|'+state.diffId;
+function hasSave(pid,did){
+  try{ return !!localStorage.getItem(KS+pid+'|'+did); }catch(e){ return false; }
+}
+const GKEY='sr-global-sel-v1';
 function persist(){
-  if(!state.packId) return;
+  if(!state.periodId||!state.diffId) return;
   try{
-    localStorage.setItem(KS+state.packId, JSON.stringify({
+    localStorage.setItem(saveKey(), JSON.stringify({
       borrow:state.borrow, trialOut:state.trialOut, others:state.others,
       picks:state.route.map(s=>s.pick),
       slots:state.route.map(s=>s.stages.map(x=>x.slots))
     }));
   }catch(e){}
+  persistGlobalSel();
+}
+/* 角色选择（借用 / 试用勾选 / 其他角色）单独存一份，换期换难度都还在 */
+function persistGlobalSel(){
+  try{
+    localStorage.setItem(GKEY, JSON.stringify({
+      borrow:state.borrow, trialOut:state.trialOut, others:state.others
+    }));
+  }catch(e){}
+}
+function loadGlobalSel(){
+  let raw=null; try{ raw=localStorage.getItem(GKEY); }catch(e){}
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch(e){ return null; }
+}
+/* 进入某个难度时：本难度没有存档就用上次选的角色；有存档只补齐空缺 */
+function applyGlobalSel(){
+  const g=loadGlobalSel(); if(!g) return;
+  const ok=n=>{ const c=findChar(n); return !!(c&&canPick(c)); };
+  const gBorrow = ok(g.borrow)?g.borrow:null;
+  const gTrial  = (g.trialOut||[]).filter(n=>state.trial.includes(n));
+  const gOthers = (g.others||[]).filter(ok);
+  let hasOwn=false; try{ hasOwn=!!localStorage.getItem(saveKey()); }catch(e){}
+  if(hasOwn){
+    if(!state.borrow && gBorrow) state.borrow=gBorrow;
+    if(!state.trialOut.length && gTrial.length) state.trialOut=gTrial.slice();
+    if(!state.others.length && gOthers.length)
+      state.others=gOthers.filter(n=>n!==state.borrow);
+  }else{
+    state.borrow=gBorrow;
+    state.others=gOthers.filter(n=>n!==gBorrow);
+    state.trialOut=gTrial.slice();
+  }
 }
 function restore(){
   let raw=null;
-  try{ raw=localStorage.getItem(KS+state.packId); }catch(e){}
+  try{ raw=localStorage.getItem(saveKey()); }catch(e){}
   if(!raw) return;
   try{
     const d=JSON.parse(raw);
@@ -578,8 +792,10 @@ function goStep(n){
   if(n<1||n>4) return;
   if(n===LANE_STEP&&!poolNames().length){ toast('先在第三步选好角色',true); return; }
   state.step=n; renderSteps();
+  if(state.view==='play') navPush(n===LANE_STEP?'fight':'main',{pid:state.periodId,did:state.diffId,step:n});
   const toLane=n===LANE_STEP;
   $('#viewList').hidden=true;
+  $('#viewDiff').hidden=true;
   $('#viewMain').hidden=toLane;
   $('#viewFight').hidden=!toLane;
   window.scrollTo({top:0,behavior:'smooth'});
@@ -604,6 +820,17 @@ function cardHTML(c,opt){
   const drag=opt.drag?'draggable="true"':'';
   const cnt=opt.showUsed?`<span class="cnt">${use>=LIMIT?'已用完':(LIMIT-use)+' 次'}</span>`
     :(opt.tag?`<span class="cnt">${opt.tag}</span>`:'');
+  if(opt.tile){
+    return `<div class="pcard tile ${opt.disabled?'dis':''} ${sel} ${glow} ${usedCls}" ${drag} data-name="${c.n}" style="--c:${elColor(c.e)}" title="${c.n} · ${c.e} · ${c.p}">
+      <div class="pav">${av(c)}
+        <span class="tk tk-p">${PATH_ABBR[c.p]||c.p.slice(0,1)}</span>
+        <span class="tk tk-e"></span>
+      </div>
+      <div class="pin"><span class="pname">${c.n}</span><span class="pstar ${c.r===5?'r5':''}">${c.r}★</span></div>
+      ${cnt}${badges(c)}
+      ${opt.disabled?'<span class="bg bg-ban">禁</span>':''}
+    </div>`;
+  }
   return `<div class="pcard ${opt.disabled?'dis':''} ${sel} ${glow} ${usedCls}" ${drag} data-name="${c.n}" style="--c:${elColor(c.e)}">
     <div class="pav">${av(c)}</div>
     <div class="pin"><span class="pname">${c.n}</span>
@@ -662,7 +889,7 @@ function renderStep(){
       <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
         <button class="btn ghost" onclick="state.borrow=null;persist();renderStep()">清空借用</button></div>
       ${filterHTML()}</div>
-    <div class="grid">${gridHTML(show,c=>({selected:state.borrow===c.n,disabled:!canPick(c)}))}</div>
+    <div class="grid tiles">${gridHTML(show,c=>({tile:1,selected:state.borrow===c.n,disabled:!canPick(c)}))}</div>
     ${barHTML('借用 '+(state.borrow||'未选'),null,2,'下一步：试用角色')}`;
   }
 
@@ -671,13 +898,13 @@ function renderStep(){
     const joined=chars.filter(c=>!state.trialOut.includes(c.n));
     const cards=chars.length?gridHTML(chars,c=>{
       const on=!state.trialOut.includes(c.n), bad=!canPick(c);
-      return {selected:on&&!bad,disabled:bad,tag:bad?'不可用':(on?'已入池':'未入池')};
+      return {tile:1,selected:on&&!bad,disabled:bad,tag:bad?'不可用':(on?'已入池':'未入池')};
     }):'<div style="color:#5d6683;font-size:12px;padding:18px 0;text-align:center">这套关卡没有提供试用角色</div>';
     html=`<div class="shead">
       <div class="shead-row"><span class="stitle">② 试用角色（固定 ${chars.length} 名）</span>
         <span class="sdesc">创作者已定好这几位，你只需决定<b>加不加入</b>自己的角色池。</span>
         <span class="sp"></span><span class="pill">已入池 <b>${joined.length}/${chars.length}</b></span></div></div>
-      <div class="col-box"><div class="grid">${cards}</div></div>
+      <div class="col-box"><div class="grid tiles">${cards}</div></div>
       ${barHTML('试用入池 '+joined.length+' 名',1,3,'下一步：其他角色')}`;
   }
 
@@ -690,8 +917,8 @@ function renderStep(){
       <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
         <button class="btn ghost" onclick="state.others=[];persist();renderStep()">清空</button></div>
       ${filterHTML()}</div>
-    <div class="grid">${gridHTML(selFirst(list,c=>state.others.includes(c.n)),c=>({
-      selected:state.others.includes(c.n),disabled:!canPick(c)}))}</div>
+    <div class="grid tiles">${gridHTML(selFirst(list,c=>state.others.includes(c.n)),c=>({
+      tile:1,selected:state.others.includes(c.n),disabled:!canPick(c)}))}</div>
     ${barHTML('可用角色共 '+poolNames().length+' 名',2,4,'进入闯关 →')}`;
   }
 
@@ -743,7 +970,7 @@ function bindStep(){
 
 /* ═════════ 路线 ═════════ */
 function renderLaneHead(){
-  $('#laneHd').innerHTML=`<span class="lane-t">${state.pack?state.pack.title:'闯关路线'}</span>
+  $('#laneHd').innerHTML=`<span class="lane-t">${P()?P().name:''}${DF()?' · '+DF().name:''}</span>
     <span class="hint">每关 4 格 · 分支点「选此路」决定走哪条</span>
     <div class="sp"></div>
     <span class="pill">已派 <b>${usedNamesCount()}</b> 人</span>`;
