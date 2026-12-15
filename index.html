@@ -96,8 +96,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   50%{box-shadow:0 0 0 1px rgba(255,230,165,1),0 0 26px rgba(233,200,131,.75)}}
 .pav{width:26px;height:26px;flex:0 0 auto;border-radius:50%;overflow:hidden;
   background:radial-gradient(circle at 35% 30%,var(--c,#888),rgba(0,0,0,.6));
-  border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:700;color:#0a0d16}
+.dot{display:block;width:11px;height:11px;border-radius:50%;box-sizing:border-box;
+  border:2px solid #d6dcec;background:transparent}
+.pcard.dis .dot{border-color:#6b7285}
 .pav img{width:100%;height:100%;object-fit:cover;display:block}
 .pav{position:relative}
 .spr{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1/1;
@@ -137,7 +140,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 .pcard.tile.sel::before{top:auto;bottom:calc(100% - 92px);right:3px;z-index:4}
 .pin{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
 .pname{font-size:11.8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0f2fa}
-.pmeta{font-size:9.3px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmeta{font-size:9.1px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
 .r5{color:var(--gold)}
 .bg{position:absolute;bottom:0;right:0;font-size:8px;font-weight:800;letter-spacing:.04em;
   padding:1px 4px;border-radius:4px 0 0 0;z-index:2}
@@ -465,13 +468,7 @@ function elColor(e){
 const findChar=n=>state.roster.find(c=>c.n===n);
 const AV_COLS=12, AV_ROWS=8;
 const AV_POS={"万敌": [0, 0], "三月七": [1, 0], "三月七·巡猎": [2, 0], "不死途": [3, 0], "丹恒": [4, 0], "丹恒·腾荒": [5, 0], "丹恒·饮月": [6, 0], "乱破": [7, 0], "云璃": [8, 0], "佩拉": [9, 0], "停云": [10, 0], "克拉拉": [11, 0], "刃": [0, 1], "刻律德菈": [1, 1], "加拉赫": [2, 1], "千冶·刃": [3, 1], "卡芙卡": [4, 1], "卢卡": [5, 1], "吉尔伽美什": [6, 1], "大丽花": [7, 1], "大黑塔": [8, 1], "失乡客": [9, 1], "姬子": [10, 1], "姬子·启行": [11, 1], "娜塔莎": [0, 2], "寒鸦": [1, 2], "布洛妮娅": [2, 2], "希儿": [3, 2], "希露瓦": [4, 2], "开拓者·同谐": [5, 2], "开拓者·存护": [6, 2], "开拓者·欢愉": [7, 2], "开拓者·毁灭": [8, 2], "开拓者·终末": [9, 2], "开拓者·记忆": [10, 2], "彦卿": [11, 2], "忘归人": [0, 3], "托帕&账账": [1, 3], "昔涟": [2, 3], "星期日": [3, 3], "星神·阿哈": [4, 3], "景元": [5, 3], "杰帕德": [6, 3], "桂乃芬": [7, 3], "桑博": [8, 3], "椒丘": [9, 3], "波提欧": [10, 3], "流萤": [11, 3], "流萤·未光": [0, 4], "海瑟音": [1, 4], "火花": [2, 4], "灵砂": [3, 4], "爻光": [4, 4], "玲可": [5, 4], "瓦尔特": [6, 4], "白厄": [7, 4], "白露": [8, 4], "真珠": [9, 4], "真理医生": [10, 4], "知更鸟": [11, 4], "知更鸟·晴歌": [0, 5], "砂金": [1, 5], "砂金·戏浪": [2, 5], "符玄": [3, 5], "米沙": [4, 5], "素裳": [5, 5], "绯英": [6, 5], "缇宝": [7, 5], "罗刹": [8, 5], "翡翠": [9, 5], "耀嘉音": [10, 5], "艾丝妲": [11, 5], "艾莲": [0, 6], "花火": [1, 6], "藿藿": [2, 6], "虎克": [3, 6], "貊泽": [4, 6], "赛飞儿": [5, 6], "远坂凛": [6, 6], "遐蝶": [7, 6], "那刻夏": [8, 6], "银枝": [9, 6], "银狼": [10, 6], "镜流": [11, 6], "长夜月": [0, 7], "阮·梅": [1, 7], "阿兰": [2, 7], "阿格莱雅": [3, 7], "雪衣": [4, 7], "青雀": [5, 7], "风堇": [6, 7], "飞霄": [7, 7], "驭空": [8, 7], "黄泉": [9, 7], "黑塔": [10, 7], "黑天鹅": [11, 7]};
-function av(c){
-  if(c.avatar) return `<img src="${c.avatar}" alt="">`;
-  const p=AV_POS[c.n];
-  if(!p) return c.n.slice(0,1);
-  const x=(p[0]*100/(AV_COLS-1)).toFixed(3), y=(p[1]*100/(AV_ROWS-1)).toFixed(3);
-  return `<i class="spr" style="background-size:${AV_COLS*100}% ${AV_ROWS*100}%;background-position:${x}% ${y}%"></i>`;
-}
+function av(c){ return '<i class="dot"></i>'; }
 const PATH_ABBR={'毁灭':'毁','巡猎':'巡','智识':'智','同谐':'谐','虚无':'虚','存护':'存','丰饶':'丰','记忆':'忆'};
 
 /* ═════════ 判定 ═════════ */
@@ -835,21 +832,10 @@ function cardHTML(c,opt){
   const drag=opt.drag?'draggable="true"':'';
   const cnt=opt.showUsed?`<span class="cnt">${use>=LIMIT?'已用完':(LIMIT-use)+' 次'}</span>`
     :(opt.tag?`<span class="cnt">${opt.tag}</span>`:'');
-  if(opt.tile){
-    return `<div class="pcard tile ${opt.disabled?'dis':''} ${sel} ${glow} ${usedCls}" ${drag} data-name="${c.n}" style="--c:${elColor(c.e)}" title="${c.n} · ${c.e} · ${c.p}">
-      <div class="pav">${av(c)}
-        <span class="tk tk-p">${PATH_ABBR[c.p]||c.p.slice(0,1)}</span>
-        <span class="tk tk-e"></span>
-      </div>
-      <div class="pin"><span class="pname">${c.n}</span><span class="pstar ${c.r===5?'r5':''}">${c.r}★</span></div>
-      ${cnt}${badges(c)}
-      ${opt.disabled?'<span class="bg bg-ban">禁</span>':''}
-    </div>`;
-  }
   return `<div class="pcard ${opt.disabled?'dis':''} ${sel} ${glow} ${usedCls}" ${drag} data-name="${c.n}" style="--c:${elColor(c.e)}">
     <div class="pav">${av(c)}</div>
     <div class="pin"><span class="pname">${c.n}</span>
-      <span class="pmeta ${c.r===5?'r5':''}">${c.e} · ${c.p} · ${c.r}★</span></div>
+      <span class="pmeta ${c.r===5?'r5':''}">${c.e}·${c.p}·${c.r}★</span></div>
     ${cnt}${badges(c)}
     ${opt.disabled?'<span class="bg bg-ban">不可选</span>':''}
   </div>`;
@@ -862,18 +848,26 @@ function badges(c){
   else if(state.buffed.includes(c.n)) h+='<span class="bg bg-buff">强化</span>';
   return h;
 }
+/* 被禁用（不可选）的角色一律排到后面 */
+function bannedLast(list){
+  return list.slice().sort((a,b)=>{
+    const da=canPick(a)?0:1, db=canPick(b)?0:1;
+    return da-db;
+  });
+}
 function selFirst(list,isSel){ return list.filter(isSel).concat(list.filter(c=>!isSel(c))); }
 function filtered(){
   const el=$('#search1');
   const q=(el?el.value:'').trim().toLowerCase();
   const f=state.f;
-  return state.roster.filter(c=>{
+  const list=state.roster.filter(c=>{
     if(f.el!=='全部'&&c.e!==f.el) return false;
     if(f.path!=='全部'&&c.p!==f.path) return false;
     if(f.rar&&c.r!==f.rar) return false;
     if(q&&!c.n.toLowerCase().includes(q)) return false;
     return true;
   });
+  return bannedLast(list);
 }
 function filterHTML(){
   const f=state.f;
@@ -904,7 +898,7 @@ function renderStep(){
       <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
         <button class="btn ghost" onclick="state.borrow=null;persist();renderStep()">清空借用</button></div>
       ${filterHTML()}</div>
-    <div class="grid tiles">${gridHTML(show,c=>({tile:1,selected:state.borrow===c.n,disabled:!canPick(c)}))}</div>
+    <div class="grid">${gridHTML(show,c=>({tile:1,selected:state.borrow===c.n,disabled:!canPick(c)}))}</div>
     ${barHTML('借用 '+(state.borrow||'未选'),null,2,'下一步：试用角色')}`;
   }
 
@@ -919,7 +913,7 @@ function renderStep(){
       <div class="shead-row"><span class="stitle">② 试用角色（固定 ${chars.length} 名）</span>
         <span class="sdesc">创作者已定好这几位，你只需决定<b>加不加入</b>自己的角色池。</span>
         <span class="sp"></span><span class="pill">已入池 <b>${joined.length}/${chars.length}</b></span></div></div>
-      <div class="col-box"><div class="grid tiles">${cards}</div></div>
+      <div class="col-box"><div class="grid">${cards}</div></div>
       ${barHTML('试用入池 '+joined.length+' 名',1,3,'下一步：其他角色')}`;
   }
 
@@ -932,7 +926,7 @@ function renderStep(){
       <div class="shead-row"><input class="search" id="search1" placeholder="搜索角色…" style="width:180px">
         <button class="btn ghost" onclick="state.others=[];persist();renderStep()">清空</button></div>
       ${filterHTML()}</div>
-    <div class="grid tiles">${gridHTML(selFirst(list,c=>state.others.includes(c.n)),c=>({
+    <div class="grid">${gridHTML(selFirst(list,c=>state.others.includes(c.n)),c=>({
       tile:1,selected:state.others.includes(c.n),disabled:!canPick(c)}))}</div>
     ${barHTML('可用角色共 '+poolNames().length+' 名',2,4,'进入闯关 →')}`;
   }
@@ -1154,9 +1148,10 @@ function renderSlotPicker(){
     b.onclick=()=>{ slotPick.f[b.dataset.sf]=b.dataset.v; renderSlotPicker(); };
   });
   const stageChars=new Set(it.st.slots.filter(Boolean));
-  const list=poolNames().map(findChar).filter(c=>c
+  let list=poolNames().map(findChar).filter(c=>c
     &&(f.el==='全部'||c.e===f.el)&&(f.path==='全部'||c.p===f.path)
     &&(!q||c.n.toLowerCase().includes(q)));
+  list=bannedLast(list);
   $('#slotGrid').innerHTML=list.length?list.map(c=>{
     const use=usage(c.n), here=stageChars.has(c.n);
     const full=use>=LIMIT&&!here;
